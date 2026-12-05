@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Turn a client message into a source-linked brief and identify what to ask before you quote.">
+  <meta name="theme-color" content="#ECE7DB">
+  <title>BriefReady — Know what to ask before you quote</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="./fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./story.css">
+  <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./src/motion.js"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace" data-jump>Skip story, open workspace</a>
+  <div class="cursor-dot" aria-hidden="true"></div><div class="cursor-ring" aria-hidden="true"><span>Review</span></div>
+  <header class="site-header frame" id="top">
+    <a class="brand" href="#top" aria-label="BriefReady home">
+      <svg viewBox="0 0 32 32" width="31" height="31" fill="none" aria-hidden="true"><path d="M4 3h18l6 6v20H4zM22 3v6h6m-19 8 5 5 10-11" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span>BriefReady</span>
+    </a>
+    <nav class="header-actions" aria-label="Page">
+      <a href="#how" data-jump>How it works</a>
+      <a class="button nav-workspace" data-magnet href="#workspace" data-jump data-cursor="open">Open workspace <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+<svg class="story-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<defs>
+  <g id="jacket" stroke="#0d0d0b" stroke-width="3.5" stroke-linejoin="round">
+    <path fill="#c9f25b" d="M74 86q11-10 25-7l21 4 19 18-8 65q-28 11-61-1l-4-58z"/>
+    <path fill="#a1c741" d="m75 85 13-7 27 2 13 8-15 17-18-9-11 7z"/>
+    <path fill="none" d="m93 98 2 22m10-21-2 19m-23 23 7-10 20 2 8 12m-44 13q30 8 58-1"/>
+    <path fill="#0d0d0b" d="m115 110 8-2 1 7-8 2z"/>
+  </g>
+  <g id="trouser">
+<path fill="#22231f" stroke="#0d0d0b" stroke-width="4" d="M78 154q15-4 25 5l-1 31-11 63-19-1-3-51z"/>
+<path fill="none" stroke="#747469" stroke-width="2" d="m86 175-6 62"/>
+<path fill="#ece7db" stroke="#0d0d0b" stroke-width="3.8" d="m72 247 22 1-1 13-6 5-31-1q-4-8 6-12z"/>
+<path fill="none" stroke="#0d0d0b" stroke-width="2" d="m62 257 21 1m-11-8 6 4m-22 7 35 1"/></g>
+  <g id="sleeve" fill="#c9f25b" stroke="#0d0d0b" stroke-width="3.6">
+<path d="M74 88q-10 0-13 13l-7 31 15 8 17-37q3-10-3-13z"/></g>
+  <g id="forearm" stroke="#0d0d0b" stroke-width="3.5" stroke-linejoin="round">
+<path fill="#ece7db" d="m53 145-6 15 1 9 6 3 3-5 4-1 2-6 1-13z"/>
+<path fill="#c9f25b" d="m55 126 18 7-9 22-16-5z"/>
+<path fill="none" d="m51 144 15 5"/></g>
+  <g id="face" stroke="#0d0d0b" stroke-width="3.8" stroke-linejoin="round">
+    <path fill="#ece7db" d="m90 64 1 18q10 12 22 3l-3-21z"/>
+    <path fill="#ece7db" d="M78 37q7-19 27-17 23 4 24 25l-2 11 6 9-8 3q-1 13-13 15-15 1-26-13l-7-14q-11-1-11-10t10-9z"/>
+    <path fill="#161713" d="M76 53q-9-2-8-10-12-6-5-15-4-11 7-15 0-13 13-12 7-9 18-3 11-6 17 2 13-4 18 6 11 3 7 13-1 15-18 13l-5-6-5 11-5-10q-6 12-16 10l-8 14z" transform="translate(0 9)"/>
+    <path fill="none" stroke="#747469" stroke-width="1.7" d="M71 29q1-7 8-8m7-6q5-5 11-1m18 1q8-3 12 4"/>
+    <path fill="none" stroke-width="2" d="m73 48 5 4m34 19 8-1"/>
+  </g>
+  <g id="glasses" fill="#ece7db" stroke="#0d0d0b" stroke-width="2.8">
+<path d="m88 51 15-1 2 5q0 8-9 8-6 0-7-7zm21-1 14-1 1 5q0 7-8 8-5 0-6-6z"/>
+<path fill="none" d="m79 50 10 4m15 0 6-1"/></g>
+  <g id="pupils" fill="#0d0d0b">
+<circle cx="98" cy="55" r="2.6"/>
+<circle cx="118" cy="54" r="2.6"/></g>
+  <path id="brows" d="m88 46 11-2m13 0 10 1" fill="none" stroke="#0d0d0b" stroke-width="2.8" stroke-linecap="round"/>
+  <g id="glass-prop" stroke="#0d0d0b" stroke-width="4">
+<path d="m56 159-6 18" stroke="#ece7db" stroke-width="6"/>
+<circle cx="47" cy="192" r="16" fill="#ece7db"/>
+<circle cx="47" cy="192" r="11" fill="#a8b8ab"/>
+<path d="m41 190 6-5" stroke="#ece7db" stroke-width="2.5"/></g>
+  <g id="board-prop" stroke="#0d0d0b" stroke-width="3" transform="rotate(-9 51 161)">
+<rect x="29" y="153" width="40" height="49" rx="2" fill="#ece7db"/>
+<path fill="#8a877d" d="M40 149h17v9H40z"/>
+<path d="m35 168 3 3 6-7m4 4h14m-27 11 3 3 6-7m4 4h14" fill="none"/></g>
+  <path id="thumb-prop" fill="#ece7db" stroke="#0d0d0b" stroke-width="2.5" d="m50 155-3 10-2 10 5 1 4-9 6 3 8-3 1-5-8-8z"/>
+  <path id="point-prop" fill="#ece7db" stroke="#0d0d0b" stroke-width="2.5" d="m49 156-3 16 0 15 4 0 4-16 5 2 8-6-6-9z"/>
+  <g id="avatar-shape">
+<circle cx="12" cy="12" r="11" fill="#c9f25b" stroke="#0d0d0b"/><text x="12" y="16" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="10" fill="#0d0d0b">CL</text></g>
+<g id="mini-body">
+<use href="#trouser" transform="translate(44 0) skewX(-3)"/>
+<use href="#trouser" transform="rotate(4 86 163)"/>
+<use href="#sleeve" transform="translate(203 0) scale(-1 1)"/>
+<use href="#forearm" transform="translate(203 0) scale(-1 1)"/>
+<use href="#jacket"/></g>
+<g id="mini-head">
+<use href="#face"/>
+<use href="#glasses"/>
+<use href="#pupils"/>
+<use href="#brows"/></g>
+<g id="pose-0">
+<use href="#mini-body"/>
+<use href="#mini-head" transform="rotate(0 102 80)"/>
+<g transform="rotate(0 77 96)">
+<use href="#sleeve"/>
+<g transform="rotate(0 63 132)">
+<use href="#forearm"/></g></g></g>
+<g id="pose-1">
+<use href="#mini-body"/>
+<use href="#mini-head" transform="rotate(-10 102 80)"/>
+<g transform="rotate(26 77 96)">
+<use href="#sleeve"/>
+<g transform="rotate(52 63 132)">
+<use href="#forearm"/></g></g></g>
+<g id="pose-2">
+<use href="#mini-body"/>
+<use href="#mini-head" transform="rotate(-6 102 80)"/>
+<g transform="rotate(-9 77 96)">
+<use href="#sleeve"/>
+<g transform="rotate(142 63 132)">
+<use href="#forearm"/>
+<use href="#glass-prop"/></g></g></g>
+<g id="pose-3">
+<use href="#mini-body"/>
+<use href="#mini-head" transform="rotate(3 102 80)"/>
+<g transform="rotate(15 77 96)">
+<use href="#sleeve"/>
+<g transform="rotate(100 63 132)">
+<use href="#forearm"/>
+<use href="#board-prop"/></g></g></g>
+<g id="pose-4">
+<use href="#mini-body"/>
+<use href="#mini-head" transform="rotate(1 102 80)"/>
+<g transform="rotate(-4 77 96)">
+<use href="#sleeve"/>
+<g transform="rotate(152 63 132)">
+<use href="#forearm"/>
+<use href="#thumb-prop"/></g></g></g>
+</defs></svg>
+<section class="studio-story" id="hero-scene" aria-labelledby="hero-title">
+  <p class="sr-only">A freelancer receives a website enquiry, finds conflicting messages, sorts the requirements, asks where the contact form should send enquiries, and prepares a quote after the client replies.</p>
+  <div class="story-stage frame">
+    <div class="story-mast"><span><i></i> The freelancer’s day</span>
+<div class="live-counts" aria-hidden="true"><span class="s0"><i></i>Confirmed <b>00</b></span><span class="s1"><i></i>Unclear <b>00</b></span><span class="s2"><i></i>Missing <b>00</b></span></div></div>
+    <div class="spread">
+<nav class="story-steps" aria-label="Story scenes">
+<button type="button" data-step="0"><small>01</small> Message</button>
+<button type="button" data-step="1"><small>02</small> Chaos</button>
+<button type="button" data-step="2"><small>03</small> Sort</button>
+<button type="button" data-step="3"><small>04</small> Ask</button>
+<button type="button" data-step="4"><small>05</small> Ready</button>
+</nav>
+<div class="story-editorial">
+<div class="scene-titles">
+<div class="scene-title t0">
+<h1 id="hero-title">Know what <br>to ask <em>before<br>you quote.</em></h1><p>Paste a client message. Get an editable brief, a checklist and questions to ask before you quote.</p></div>
+<div class="scene-title t1">
+<h2>One brief.<br><em>Fourteen<br>pings.</em></h2><p>The deadline moved. Bookings might be in. Which message counts?</p></div>
+<div class="scene-title t2">
+<h2>Give every<br>detail <em>its<br>place.</em></h2><p>Keep the wording. Surface the conflicts. Spot the missing decision.</p></div>
+<div class="scene-title t3">
+<h2>One question<br><em>changes<br>the quote.</em></h2><p>A contact form needs an inbox. Ask before estimating the work.</p></div>
+<div class="scene-title t4">
+<h2>The scope<br>is <em>ready<br>to quote.</em></h2><p>The client confirms the inbox, launch date, scope and handoff.</p></div>
+<div class="scene-title t5">
+<h2>Make your<br><em>next brief<br>clear.</em></h2><p>Paste the message your client actually sent.</p></div></div>
+<a class="button studio-cta" data-example-start href="#workspace" data-jump data-magnet data-cursor="open"><span class="start-label">Try a sample request</span> <span aria-hidden="true">↓</span></a></div>
+<div class="plate" aria-hidden="true">
+<div class="register"></div><span class="plate-kicker">Studio correspondence</span><span class="plate-code">BR / 01</span>
+  <div class="outline-copy">Know what to ask<br><em>before you quote.</em></div>
+  <div class="sun"></div>
+<div class="ground"></div>
+  <div class="actor">
+<svg viewBox="0 -10 200 290" preserveAspectRatio="xMidYMax meet">
+<g class="walker">
+<g data-joint="legA">
+<use href="#trouser" transform="translate(44 0) skewX(-3)"/></g>
+<g data-joint="legB">
+<use href="#trouser" transform="rotate(4 86 163)"/></g>
+<g data-joint="torso">
+<g data-joint="right" transform="rotate(-8 128 96)">
+<use href="#sleeve" transform="translate(203 0) scale(-1 1)"/>
+<use href="#forearm" transform="translate(203 0) scale(-1 1)"/></g>
+<use href="#jacket"/>
+<g data-joint="head" transform="rotate(0 102 80)">
+<use href="#face"/>
+<g data-joint="eyes">
+<use href="#glasses"/>
+<g data-joint="pupils">
+<use href="#pupils"/></g></g>
+<g data-joint="brows">
+<use href="#brows"/></g></g>
+<g data-joint="upper" transform="rotate(0 77 96)">
+<use href="#sleeve"/>
+<g data-joint="lower" transform="rotate(0 63 132)">
+<use href="#forearm"/>
+<use data-prop="glass" href="#glass-prop" opacity="0"/>
+<use data-prop="board" href="#board-prop" opacity="0"/>
+<use data-prop="thumb" href="#thumb-prop" opacity="0"/>
+<use data-prop="point" href="#point-prop" opacity="0"/></g></g></g></g></svg></div>
+  <div class="cloud">
+<div class="chat chat-0">
+<div class="nudge">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<use href="#avatar-shape"/></svg><span>A modern website.</span></div></div>
+<div class="chat chat-1">
+<div class="nudge">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<use href="#avatar-shape"/></svg><span>Can we do next Friday?</span></div></div>
+<div class="chat chat-2">
+<div class="nudge">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<use href="#avatar-shape"/></svg><span>Maybe add bookings?</span></div></div>
+<div class="chat chat-3">
+<div class="nudge">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<use href="#avatar-shape"/></svg><span>No payments.</span></div></div>
+<div class="chat chat-4">
+<div class="nudge">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<use href="#avatar-shape"/></svg><span>I'll send the copy... later</span></div></div>
+<div class="chat chat-5">
+<div class="nudge">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<use href="#avatar-shape"/></svg><span>Home + Contact, with a form.</span></div></div></div>
+  <div class="chaos-marks">?!</div>
+<div class="deadline">FRIDAY? <b>01</b></div>
+  <div class="tray-set">
+<div class="story-tray s0"><strong>Confirmed <b>00</b></strong><span>Home + Contact · form · no payments</span></div>
+<div class="story-tray s1"><strong>Unclear <b>00</b></strong><span>Style · date · bookings · copy timing</span></div>
+<div class="story-tray s2"><strong>Missing <b>00</b></strong><span>Form destination</span></div></div>
+  <div class="date-note"><span>12 Dec</span> <span>19 Dec</span>
+<svg class="date-circle" viewBox="0 0 130 36" preserveAspectRatio="none">
+<defs><clipPath id="top-arc">
+<rect width="130" height="18"/></clipPath><clipPath id="bottom-arc">
+<rect y="18" width="130" height="18"/></clipPath>
+</defs>
+<g clip-path="url(#top-arc)">
+<path d="M3 18C3 -2 119 -5 127 18"/></g>
+<g clip-path="url(#bottom-arc)">
+<path d="M127 18C126 35 16 43 3 18"/></g></svg></div>
+  <div class="sweep"></div>
+  <div class="check-card"><strong>Deliverables</strong><span><i>✓</i>Home page</span><span><i>✓</i>Contact page</span><span><i>✓</i>Contact form</span></div>
+  <div class="ask-card"><strong>Before you quote / 01</strong><span>Where should the contact form send enquiries?</span></div>
+  <div class="plane">➤</div>
+<div class="recipient">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<use href="#avatar-shape"/></svg></div>
+  <div class="answer-card"><strong>Client reply</strong><b>hello@studio.com</b><span>19 Dec · no bookings<br>Copy on Monday · use our brand guide</span></div>
+  <div class="dock"><span class="dock-label">Missing · Form destination</span><span class="dock-answer"><i>✓</i> hello@studio.com</span></div>
+<div class="stamp">Ready to quote</div></div></div>
+    <div class="story-foot"><span class="chapter-count">01 / 05</span>
+<div class="caption-mask"><span>One message starts the job.</span><span>Five pings. Two launch dates.</span><span>Sort the evidence before estimating.</span><span>Ask what changes the quote.</span><span>The client closes the open decisions.</span><span>Your turn. Bring a real request.</span></div><span class="scroll-guide">Scroll to follow ↓</span></div>
+  </div>
+<div class="static-sequence frame">
+<article class="static-scene" id="static-1">
+<div class="flat-title"><small>02 / Chaos</small>
+<h2>One brief. <em>Fourteen pings.</em></h2><p>Five pings. Two launch dates.</p></div>
+<div class="flat-plate mood-1" aria-hidden="true"><div><strong>FRIDAY?</strong><p>12 Dec / 19 Dec</p></div>
+<svg class="mini-pose" viewBox="26 0 145 272" aria-hidden="true">
+<use href="#pose-1"/></svg></div>
+</article>
+<article class="static-scene" id="static-2">
+<div class="flat-title"><small>03 / Sort</small>
+<h2>Give every detail <em>its place.</em></h2><p>Sort the evidence before estimating.</p></div>
+<div class="flat-plate mood-2" aria-hidden="true"><div><strong>Confirmed</strong><p>Home + Contact</p><strong>Unclear</strong><p>Launch date</p><strong>Missing</strong><p>Form destination</p></div>
+<svg class="mini-pose" viewBox="26 0 145 272" aria-hidden="true">
+<use href="#pose-2"/></svg></div>
+</article>
+<article class="static-scene" id="static-3">
+<div class="flat-title"><small>04 / Ask</small>
+<h2>One question <em>changes the quote.</em></h2><p>Ask what changes the quote.</p></div>
+<div class="flat-plate mood-3" aria-hidden="true"><div><strong>Before you quote</strong><p>Where should the contact form send enquiries?</p></div>
+<svg class="mini-pose" viewBox="26 0 145 272" aria-hidden="true">
+<use href="#pose-3"/></svg></div>
+</article>
+<article class="static-scene" id="static-4">
+<div class="flat-title"><small>05 / Ready</small>
+<h2>The scope is <em>ready to quote.</em></h2><p>The client closes the open decisions.</p></div>
+<div class="flat-plate mood-4" aria-hidden="true"><div><strong>Client reply</strong><p>hello@studio.com</p><p>19 Dec · no bookings</p><b>Ready to quote ✓</b></div>
+<svg class="mini-pose" viewBox="26 0 145 272" aria-hidden="true">
+<use href="#pose-4"/></svg></div>
+</article>
+<div class="flat-end">
+<a class="button studio-cta" data-example-start href="#workspace" data-jump data-magnet data-cursor="open"><span class="start-label">Try a sample request</span> <span aria-hidden="true">↓</span></a></div></div>
+</section>
+  <div class="marquee" aria-hidden="true">
+<div class="marquee-track"><span>SCOPE · DATES · CONTENT · SIGN-OFF · QUESTIONS ·&nbsp;</span><span>SCOPE · DATES · CONTENT · SIGN-OFF · QUESTIONS ·&nbsp;</span></div>
+<div class="marquee-track"><span>SCOPE · DATES · CONTENT · SIGN-OFF · QUESTIONS ·&nbsp;</span><span>SCOPE · DATES · CONTENT · SIGN-OFF · QUESTIONS ·&nbsp;</span></div><i class="block-wipe"></i></div>
+    <section id="how" class="how" aria-labelledby="how-heading">
+      <div class="how-stage">
+        <div class="frame how-bar">
+          <div><p class="eyebrow">The workflow</p><h2 id="how-heading" data-split-lines><span>How it works.</span></h2></div>
+          <div class="how-nav" aria-label="Workflow navigation">
+            <button id="how-prev" class="button square" type="button" aria-label="Previous panel">←</button>
+            <div class="how-counter" aria-hidden="true"><div class="odometer"><div class="odometer-reel"><span>01</span><span>02</span><span>03</span><span>04</span></div></div><span> / 04</span></div>
+            <button id="how-next" class="button square" type="button" aria-label="Next panel">→</button>
+          </div>
+        </div>
+        <div class="how-progress" aria-hidden="true"><i></i></div>
+        <div class="how-viewport" tabindex="0" aria-label="Workflow panels. Use the arrow keys or the previous and next buttons.">
+          <div class="how-track">
+            <article class="how-panel" id="how-paste" aria-labelledby="how-paste-title">
+              <div class="panel-number" aria-hidden="true">01</div>
+              <div class="frame how-panel-inner">
+                <div class="how-copy" data-reveal><p class="eyebrow">Input</p><h3 id="how-paste-title">Paste.</h3><svg class="mini-pose" viewBox="26 0 145 272" aria-hidden="true"><use href="#pose-0"/></svg><p>Start with one client message. Use the wording they actually sent.</p></div>
+                <div class="how-demo demo-input" aria-hidden="true"><span class="eyebrow">Client request</span><p>“Build a website with Home, Services and Contact pages.”</p><span class="demo-caret"></span></div>
+              </div>
+            </article>
+            <article class="how-panel" id="how-parse" aria-labelledby="how-parse-title">
+              <div class="panel-number" aria-hidden="true">02</div>
+              <div class="frame how-panel-inner">
+                <div class="how-copy" data-reveal><p class="eyebrow">Evidence</p><h3 id="how-parse-title">Parse.</h3><svg class="mini-pose" viewBox="26 0 145 272" aria-hidden="true"><use href="#pose-2"/></svg><p>Trace each finding to a quote. Keep open decisions visible.</p></div>
+                <div class="how-demo parse-demo">
+                  <div class="parse-controls" aria-label="Select an example status">
+                    <button type="button" data-demo="confirmed" aria-pressed="true">Confirmed</button>
+                    <button type="button" data-demo="unclear" aria-pressed="false">Unclear</button>
+                    <button type="button" data-demo="missing" aria-pressed="false">Missing</button>
+                  </div>
+                  <p class="parse-sentence"><span data-demo-part="confirmed">Home, Services and Contact pages.</span> <span data-demo-part="unclear">Launch on 12 or 19 December?</span></p>
+                  <p class="parse-feedback" id="parse-feedback" aria-live="polite">The requested pages are stated explicitly.</p>
+                </div>
+              </div>
+            </article>
+            <article class="how-panel" id="how-rank" aria-labelledby="how-rank-title">
+              <div class="panel-number" aria-hidden="true">03</div>
+              <div class="frame how-panel-inner">
+                <div class="how-copy" data-reveal><p class="eyebrow">Priorities</p><h3 id="how-rank-title">Rank.</h3><svg class="mini-pose" viewBox="26 0 145 272" aria-hidden="true"><use href="#pose-1"/></svg><p>Ask first about decisions that change the work, timing, or ownership.</p></div>
+                <div class="how-demo demo-rank" aria-hidden="true"><span class="eyebrow">Before you quote</span><ol><li>Which launch date is firm?</li><li>Are bookings in scope?</li></ol></div>
+              </div>
+            </article>
+            <article class="how-panel" id="how-handoff" aria-labelledby="how-handoff-title">
+              <div class="panel-number" aria-hidden="true">04</div>
+              <div class="frame how-panel-inner">
+                <div class="how-copy" data-reveal><p class="eyebrow">Handoff</p><h3 id="how-handoff-title">Hand off.</h3><svg class="mini-pose" viewBox="26 0 145 272" aria-hidden="true"><use href="#pose-3"/></svg><p>Edit the brief, check the deliverables, and copy a reply to your client.</p><a class="button primary" href="#workspace" data-jump data-magnet data-cursor="open">Open workspace <span aria-hidden="true">↗</span></a></div>
+                <div class="how-demo demo-handoff" aria-hidden="true"><span class="eyebrow">Project brief</span><p><b>In scope</b><br>Home, Services and Contact pages</p><p><b>To be confirmed</b><br>Launch date and sign-off</p></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace-shell" id="workspace" aria-labelledby="workspace-heading">
+      <div class="frame workspace-title">
+        <div class="chapter workspace-chapter" data-rule><span>02 / The workspace</span><span>Browser-local brief review</span></div>
+        <h2 id="workspace-heading" tabindex="-1">Make it clear.</h2>
+      </div>
+      <div class="workspace frame" aria-label="BriefReady workspace">
+      <div class="input-column">
+        <section class="panel input-panel" aria-labelledby="input-heading">
+          <div class="panel-intro">
+            <span class="panel-index" aria-hidden="true">01</span>
+            <div><h3 id="input-heading">Client request</h3><p>Paste one message from a chat, email, or project post.</p></div>
+          </div>
+          <form id="request-form" novalidate>
+            <label class="sr-only" for="request">Client request text</label>
+            <div class="editor">
+              <div class="line-number-rail" aria-hidden="true"><div id="editor-lines">01</div></div>
+              <textarea id="request" name="request" rows="6" data-lenis-prevent aria-describedby="request-error" placeholder="Paste the client’s message here…"></textarea>
+              <span class="scan-line" aria-hidden="true"></span>
+            </div>
+            <div class="input-meta">
+              <p id="request-error" role="alert" hidden></p>
+              <span id="count" class="count">0 / 10,000</span>
+            </div>
+            <div class="input-actions">
+              <button type="submit" class="button primary" id="review-btn" data-magnet data-cursor="review">Review request <span aria-hidden="true">↗</span></button>
+              <button type="button" class="button quiet" id="reset-btn" disabled>Clear</button>
+              <button class="button quiet" id="undo" type="button" hidden>Undo</button>
+            </div>
+          </form>
+          <div class="examples">
+            <p>Try an example</p>
+            <div id="example-buttons" class="example-buttons"></div>
+            <div class="example-preview" aria-hidden="true"><span id="example-preview"></span></div>
+          </div>
+        </section>
+        <section class="panel source-panel" id="source-panel" aria-labelledby="source-title" hidden>
+          <div class="source-header">
+            <div><h3 id="source-title" tabindex="-1">Original request</h3><p id="source-description">Select a quote in the review to find it here.</p></div>
+            <button class="button quiet" type="button" id="back-to-finding" hidden>Back to finding</button>
+          </div>
+          <div id="source-text" class="source-text" data-lenis-prevent></div>
+        </section>
+        <p class="privacy"><span aria-hidden="true">[&nbsp;·&nbsp;]</span> Your request stays in this tab.</p>
+      </div>
+
+      <section class="panel output-panel" id="output" aria-labelledby="result-heading">
+        <div class="panel-intro">
+          <span class="panel-index" aria-hidden="true">02</span>
+          <div><h3 id="result-heading" tabindex="-1">Brief review</h3><p id="result-subtitle">Evidence, an editable draft, and client questions.</p></div>
+        </div>
+
+        <div id="empty-state" class="empty-state">
+          <div class="status-key" aria-hidden="true"><i></i><i></i><i></i></div>
+          <h3>Your brief starts here</h3>
+          <p>Paste a client message and select Review request, or load the example below.</p>
+          <button class="button secondary" id="run-example" type="button">Load and review an example</button>
+        </div>
+
+        <div id="result-body" hidden>
+          <p class="stale-notice" id="stale-notice" hidden>The request has changed. Review it again to update these results.</p>
+          <div class="result-tabs" role="tablist" aria-label="Review output">
+            <button role="tab" type="button" id="tab-review" aria-controls="view-review" aria-selected="true">Review</button>
+            <button role="tab" type="button" id="tab-draft" aria-controls="view-draft" aria-selected="false" tabindex="-1">Draft &amp; checklist</button>
+            <button role="tab" type="button" id="tab-questions" aria-controls="view-questions" aria-selected="false" tabindex="-1">Client questions</button>
+            <i class="tab-underline" aria-hidden="true"></i>
+          </div>
+          <div class="tab-content">
+          <div id="view-review" role="tabpanel" aria-labelledby="tab-review" tabindex="0">
+            <div class="quote-summary">
+              <div><h3>Before you quote</h3><p id="quote-count"></p></div>
+              <button class="button secondary compact" id="go-questions" type="button">See questions</button>
+            </div>
+            <div class="filters" id="filters" aria-label="Filter findings"></div>
+            <div id="findings" class="findings"></div>
+          </div>
+          <div id="view-draft" role="tabpanel" aria-labelledby="tab-draft" tabindex="0" hidden>
+            <div class="view-intro">
+              <div><h3>Editable brief</h3><p>Make it yours before you share. The source review stays linked to the original message.</p></div>
+              <button class="button secondary compact" type="button" id="copy-brief" aria-label="Copy brief"><span class="copy-label">Copy brief</span></button>
+            </div>
+            <label class="sr-only" for="draft">Edit brief</label>
+            <textarea id="draft" rows="10" spellcheck="true" data-lenis-prevent></textarea>
+            <div class="checklist-heading">
+              <h3>Deliverables checklist</h3>
+              <button id="add-item" class="button quiet compact" type="button">+ Add item</button>
+            </div>
+            <div id="checklist" class="checklist"></div>
+          </div>
+          <div id="view-questions" role="tabpanel" aria-labelledby="tab-questions" tabindex="0" hidden>
+            <div class="view-intro">
+              <div><h3>Questions for your client</h3><p>Edit the wording, then copy the questions into your reply.</p></div>
+              <button class="button secondary compact" type="button" id="copy-questions" aria-label="Copy questions"><span class="copy-label">Copy questions</span></button>
+            </div>
+            <div id="question-list"></div>
+            <button id="more-questions" type="button" class="button quiet compact" hidden>Show remaining questions</button>
+          </div>
+          </div>
+        </div>
+      </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="frame">
+      <div class="footer-top" data-rule><p>by NovaRise · CodeAstra India 2026</p><button id="help-btn" class="button quiet" type="button">Help</button></div>
+      <p class="footer-word" data-split-letters>BriefReady</p>
+    </div>
+  </footer>
+  <p id="announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+  <div id="toast" class="toast" aria-hidden="true"></div>
+
+  <dialog id="help-dialog" aria-label="How it works">
+    <div class="dialog-header"><h2>How it works</h2><button type="button" class="icon-button" data-close aria-label="Close help">×</button></div>
+    <ol class="help-steps">
+      <li><strong>Paste one client request.</strong> BriefReady works best with English website requests.</li>
+      <li><strong>Check the evidence.</strong> Confirmed items have explicit wording. Unclear items need interpretation, and Missing items need a client answer.</li>
+      <li><strong>Edit and copy.</strong> Review the draft and checklist. Copy the client questions that could affect your quote.</li>
+    </ol>
+    <button type="button" class="button primary" data-close>Got it</button>
+  </dialog>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <div class="dialog-header"><h2 id="confirm-title"></h2></div>
+    <p id="confirm-message"></p>
+    <div class="dialog-actions">
+      <button id="keep-edits" type="button" class="button secondary">Keep editing</button>
+      <button id="discard-edits" type="button" class="button primary"></button>
+    </div>
+  </dialog>
+  <dialog id="clipboard-dialog" aria-label="Copy manually">
+    <div class="dialog-header"><h2>Copy manually</h2><button type="button" class="icon-button" data-close aria-label="Close copy window">×</button></div>
+    <p>Clipboard access is unavailable. The text below is selected for you.</p>
+    <label class="sr-only" for="clipboard-text">Text to copy</label>
+    <textarea id="clipboard-text" data-lenis-prevent rows="9" readonly></textarea>
+    <button type="button" class="button secondary" data-close>Done</button>
+  </dialog>
+  <noscript><p class="noscript">Enable JavaScript to review a request. BriefReady processes your text in this browser.</p></noscript>
+</body>
+</html>

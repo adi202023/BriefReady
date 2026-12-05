@@ -1,0 +1,12 @@
+{
+  "name": "briefready",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/engine.test.mjs",
+    "test:e2e": "node test/e2e/run.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1",
+    "lighthouse": "13.7.0"
+  }
+}
