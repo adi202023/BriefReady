@@ -6,7 +6,7 @@ BriefReady helps freelancers and small web studios separate confirmed requiremen
 
 Built by **NovaRise** for **CodeAstra India 2026**.
 
-[Open the live workspace](https://novarise-briefready-2026.encouragingshell64.chatgpt.site/#workspace)
+[Open the live demo](https://briefready-novarise.vercel.app/)
 
 ## Try it in four clicks
 
