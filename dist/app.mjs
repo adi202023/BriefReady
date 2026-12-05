@@ -46,6 +46,29 @@ function reversible(action, callback) {
 }
 let toastTimer;
 let announcementTimer;
+let showAllFindings=false;
+let copiedReview=false;
+const statuses=["Confirmed","Unclear","Missing"];
+const statusIcons={Confirmed:"✓",Unclear:"?",Missing:"−"};
+const steps=[...document.querySelectorAll(".workspace-steps li")];
+
+function renderProgress() {
+  const reviewed=state.model && state.model.source===input.value;
+  const current=reviewed ? 2 : (input.value.trim() ? 1 : 0);
+  steps.forEach((step,i)=>{
+    const complete=i<current || (i===2 && reviewed && copiedReview);
+    if(i===current)step.setAttribute("aria-current","step");
+    else step.removeAttribute("aria-current");
+    step.firstElementChild.textContent=complete?"✓":String(i+1);
+    step.setAttribute("aria-label",["Paste","Review","Copy"][i]+(complete?", completed":""));
+  });
+}
+
+function addStatusIcon(node,status) {
+  const icon=element("span","status-icon",statusIcons[status]);
+  icon.setAttribute("aria-hidden","true");
+  node.prepend(icon);
+}
 
 function view(type, detail={}) {
   window.dispatchEvent(new CustomEvent("briefready:view",{detail:{type,...detail}}));
@@ -65,10 +88,10 @@ function announce(message) {
   announcementTimer=setTimeout(()=>{region.textContent=message;},25);
 }
 
-function toast(message) {
+function toast(message, display=message) {
   clearTimeout(toastTimer);
   const status=get("toast");
-  status.textContent=message;
+  status.textContent=display;
   status.classList.add("visible");
   view("toast",{message,status});
   toastTimer=setTimeout(()=>status.classList.remove("visible"),2400);
@@ -80,7 +103,7 @@ function syncInput() {
   get("count").textContent=`${input.value.length.toLocaleString("en")} / 10,000`;
   get("reset-btn").disabled=!input.value&&!state.model;
   get("stale-notice").hidden=!state.model||input.value===state.model.source;
-  view("input");
+  renderProgress();
 }
 
 function showError(message) {
@@ -99,13 +122,13 @@ function focusVisible(node) {
 
 function openTab(control, focus=false) {
   const previous=tabs.find(tab=>tab.getAttribute("aria-selected")==="true");
-  if (previous!==control) view("tab-before",{panel:get(previous?.getAttribute("aria-controls"))});
   for (const tab of tabs) {
     const isActive=tab===control;
     tab.tabIndex=isActive?0:-1;
     tab.setAttribute("aria-selected",String(isActive));
     get(tab.getAttribute("aria-controls")).hidden=!isActive;
   }
+  renderProgress();
   view("tab",{control,changed:previous!==control});
   if (focus) focusVisible(control);
 }
@@ -132,56 +155,99 @@ function selectQuote(evidence, trigger) {
     element("mark","",source.slice(evidence.start,evidence.end)),
     document.createTextNode(source.slice(evidence.end))
   );
+  get("source-panel").open=true;
   get("back-to-finding").hidden=false;
   const mark=sourceText.querySelector("mark");
   const parent=sourceText.getBoundingClientRect();
   const target=mark.getBoundingClientRect();
   const offset=sourceText.scrollTop+target.top-parent.top;
   sourceText.scrollTop=Math.max(0,offset-23);
-  focusVisible(get("source-title"));
-  view("quote",{mark});
+  get("source-title").focus({preventScroll:true});
+  const visible=mark.getBoundingClientRect();
+  const header=Math.max(0,document.querySelector(".site-header").getBoundingClientRect().bottom);
+  if(visible.top<header+12||visible.bottom>innerHeight-12){
+    window.scrollBy({top:visible.top-(header+innerHeight)/2,behavior:"instant"});
+  }
   announce("The selected quote is highlighted in the original request.");
 }
 
 function renderFindings() {
   const container=get("findings");
+  const toggle=get("show-findings");
   container.replaceChildren();
   const displayed=state.model.findings.filter(row=>state.filter==="All"||row.state===state.filter);
+  const limit=showAllFindings ? displayed.length : 5;
+  toggle.hidden=displayed.length<=5;
+  toggle.setAttribute("aria-expanded",String(showAllFindings));
+  toggle.textContent=showAllFindings?"Show fewer findings":`Show all ${displayed.length} findings`;
   if (!displayed.length) {
     container.append(element("p","panel-empty",`No ${state.filter.toLowerCase()} findings in this request.`));
     return;
   }
-  for (const row of displayed) {
-    const article=element("article","finding");
-    article.classList.add(row.state.toLowerCase());
-    const title=element("div","finding-top");
-    title.append(element("h4","",row.title),element("span",`badge ${row.state.toLowerCase()}`,row.excluded?"Confirmed exclusion":row.state));
-    article.append(title);
-    if (row.state==="Confirmed") article.append(element("p","",row.summary));
-    else if (row.question) article.append(element("p","",row.question));
-    if (row.evidence.length) {
-      for (const span of row.evidence) {
-        const quote=element("button","evidence",`“${span.text}”`);
-        quote.type="button";
-        quote.setAttribute("aria-label",`Show in original request: ${span.text}`);
-        quote.addEventListener("click",()=>selectQuote(span,quote));
-        article.append(quote);
-      }
-    } else article.append(element("p","","No explicit answer found in the request."));
-    container.append(article);
+  let index=0;
+  for (const status of statuses) {
+    const group=element("div","finding-group");
+    group.append(element("h4","finding-group-title",status));
+    let count=0;
+    let visible=0;
+    for (const row of displayed.filter(row=>row.state===status)) {
+      count++;
+      const article=element("article",`finding ${status.toLowerCase()}`);
+      article.hidden=index++>=limit;
+      if (!article.hidden)visible++;
+      const title=element("div","finding-top");
+      const badge=element("span",`badge ${status.toLowerCase()}`,row.excluded?"Confirmed exclusion":status);
+      addStatusIcon(badge,status);
+      title.append(badge,element("h5","",row.title));
+      article.append(title);
+      if (row.state==="Confirmed") article.append(element("p","",row.summary));
+      else if (row.question) article.append(element("p","",row.question));
+      if (row.evidence.length) {
+        for (const [i,span] of row.evidence.entries()) {
+          const block=element("div","quote-block");
+          const quote=element("button","evidence",`“${span.text}”`);
+          quote.type="button";
+          quote.setAttribute("aria-label",`Show in original request: ${span.text}`);
+          quote.addEventListener("click",()=>selectQuote(span,quote));
+          block.append(quote);
+          // Multiple source excerpts remain available for conflicting findings.
+          if (i===0 || showAllFindings)article.append(block);
+          else {
+            let more=article.querySelector("details");
+            if(!more){
+              more=element("details","more-evidence");
+              more.append(element("summary","",`More evidence (${row.evidence.length-1})`));
+              article.append(more);
+            }
+            more.append(block);
+          }
+        }
+      } else article.append(element("p","missing-evidence","No explicit answer found in the request."));
+      group.append(article);
+    }
+    if (count) {
+      group.hidden=!visible;
+      container.append(group);
+    }
   }
 }
 
 function renderFilters() {
   const container=get("filters");
   container.replaceChildren();
-  for (const filter of ["All","Confirmed","Unclear","Missing"]) {
+  for (const filter of ["All",...statuses]) {
     const count=filter==="All"?state.model.findings.length:state.model.findings.filter(x=>x.state===filter).length;
     const button=element("button","",`${filter} ${count}`);
     button.type="button";
+    if(filter!=="All"){
+      button.className=filter.toLowerCase();
+      addStatusIcon(button,filter);
+    }
     button.setAttribute("aria-pressed",String(state.filter===filter));
     button.addEventListener("click",()=>{
       state.filter=filter;
+      showAllFindings=false;
+      openTab(get("tab-review"));
       for (const other of container.children) other.setAttribute("aria-pressed",String(button===other));
       get("back-to-finding").hidden=true;
       state.lastQuote=null;
@@ -196,6 +262,7 @@ function renderFilters() {
 function recordEdit() {
   forgetUndo();
   state.dirty=true;
+  if(copiedReview){copiedReview=false;renderProgress();}
 }
 
 function renderChecklist(focusIndex=-1) {
@@ -239,7 +306,9 @@ function renderChecklist(focusIndex=-1) {
       announce("Deliverable removed.");
       view("list-after",{container,index:i,removed:true});
     });
-    row.append(check,field,remove);
+    const doneMark=element("span","done-slash","/");
+    doneMark.setAttribute("aria-hidden","true");
+    row.append(check,field,doneMark,remove);
     container.append(row);
     if (focusIndex===i) toFocus=field;
   });
@@ -286,6 +355,8 @@ function renderQuestions(focusIndex=-1) {
 
 function showResults(model) {
   state.model=model;
+  copiedReview=false;
+  showAllFindings=false;
   state.checklist=model.checklist.map(x=>({...x}));
   state.questions=model.questions.map(x=>({...x}));
   state.count=4;
@@ -300,10 +371,10 @@ function showResults(model) {
     : "Review the scope and evidence before sharing.";
   get("go-questions").hidden=!model.questions.length;
   get("empty-state").hidden=true;
+  get("source-panel").open=false;
   get("source-panel").hidden=false;
   get("back-to-finding").hidden=true;
   resultBody.hidden=false;
-  get("result-subtitle").textContent=`Review ready. ${model.findings.length} findings and ${model.checklist.length} checklist items. Select a quote to check its source.`;
   renderFilters();
   renderFindings();
   renderChecklist();
@@ -312,7 +383,9 @@ function showResults(model) {
   syncInput();
   focusVisible(get("result-heading"));
   view("review",{findings:get("findings")});
-  announce(`Review ready. ${model.findings.length} findings and ${model.checklist.length} checklist items.`);
+  const counts=statuses.map(status=>`${model.findings.filter(row=>row.state===status).length} ${status.toLowerCase()}`).join(", ");
+  toast(`Review ready. ${model.findings.length} findings and ${model.checklist.length} checklist items.`, `Review ready: ${counts}`);
+  get("review-summary").textContent=`Review ready: ${counts}`;
 }
 
 function review() {
@@ -328,6 +401,9 @@ function review() {
 
 function clearWorkspace() {
   state.model=null;
+  copiedReview=false;
+  showAllFindings=false;
+  get("review-summary").textContent="";
   state.checklist=[];
   state.questions=[];
   state.dirty=false;
@@ -336,6 +412,7 @@ function clearWorkspace() {
   draft.value="";
   sourceText.replaceChildren();
   for (const id of ["findings","checklist","question-list","filters"]) get(id).replaceChildren();
+  get("source-panel").open=false;
   get("source-panel").hidden=true;
   resultBody.hidden=true;
   get("empty-state").hidden=false;
@@ -353,7 +430,9 @@ async function copy(text, success) {
   }
   try {
     await navigator.clipboard.writeText(text);
-    toast(success);
+    copiedReview=true;
+    renderProgress();
+    toast(success,"Copied to clipboard");
   } catch {
     const field=get("clipboard-text");
     field.value=text;
@@ -382,7 +461,7 @@ function loadExample(example, runReview=false) {
 for (const example of EXAMPLES) {
   const button=element("button","",example.label);
   button.type="button";
-  button.dataset.exampleText=example.text;
+  button.title=example.text;
   button.addEventListener("click",()=>loadExample(example));
   get("example-buttons").append(button);
 }
@@ -418,6 +497,11 @@ for (const [index, tab] of tabs.entries()) {
     if (event.key in targets) {event.preventDefault();openTab(tabs[targets[event.key]],true);}
   });
 }
+get("show-findings").addEventListener("click",()=>{
+  showAllFindings=!showAllFindings;
+  renderFindings();
+  if(!showAllFindings)focusVisible(get("show-findings"));
+});
 get("go-questions").addEventListener("click",()=>openTab(get("tab-questions"),true));
 draft.addEventListener("input",recordEdit);
 get("add-item").addEventListener("click",()=>{

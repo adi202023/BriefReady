@@ -10,6 +10,7 @@
   <link rel="preload" href="./fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./workspace.css">
   <link rel="stylesheet" href="./story.css">
   <script type="module" src="./app.mjs"></script>
   <script type="module" src="./src/motion.js"></script>
@@ -331,103 +332,101 @@
 
     <section class="workspace-shell" id="workspace" aria-labelledby="workspace-heading">
       <div class="frame workspace-title">
-        <div class="chapter workspace-chapter" data-rule><span>02 / The workspace</span><span>Browser-local brief review</span></div>
         <h2 id="workspace-heading" tabindex="-1">Make it clear.</h2>
+        <ol class="workspace-steps" aria-label="Review progress">
+          <li aria-current="step"><span aria-hidden="true">1</span> Paste</li>
+          <li><span aria-hidden="true">2</span> Review</li>
+          <li><span aria-hidden="true">3</span> Copy</li>
+        </ol>
       </div>
       <div class="workspace frame" aria-label="BriefReady workspace">
-      <div class="input-column">
         <section class="panel input-panel" aria-labelledby="input-heading">
           <div class="panel-intro">
-            <span class="panel-index" aria-hidden="true">01</span>
             <div><h3 id="input-heading">Client request</h3><p>Paste one message from a chat, email, or project post.</p></div>
           </div>
           <form id="request-form" novalidate>
             <label class="sr-only" for="request">Client request text</label>
-            <div class="editor">
-              <div class="line-number-rail" aria-hidden="true"><div id="editor-lines">01</div></div>
-              <textarea id="request" name="request" rows="6" data-lenis-prevent aria-describedby="request-error" placeholder="Paste the client’s message here…"></textarea>
-              <span class="scan-line" aria-hidden="true"></span>
-            </div>
+            <textarea id="request" name="request" rows="6" data-lenis-prevent aria-describedby="request-error" placeholder="Paste the client’s message here…"></textarea>
             <div class="input-meta">
               <p id="request-error" role="alert" hidden></p>
               <span id="count" class="count">0 / 10,000</span>
             </div>
+            <div class="examples">
+              <p>Or try an example:</p>
+              <div id="example-buttons" class="example-buttons"></div>
+            </div>
             <div class="input-actions">
-              <button type="submit" class="button primary" id="review-btn" data-magnet data-cursor="review">Review request <span aria-hidden="true">↗</span></button>
+              <button type="submit" class="button primary" id="review-btn">Review request</button>
               <button type="button" class="button quiet" id="reset-btn" disabled>Clear</button>
               <button class="button quiet" id="undo" type="button" hidden>Undo</button>
             </div>
           </form>
-          <div class="examples">
-            <p>Try an example</p>
-            <div id="example-buttons" class="example-buttons"></div>
-            <div class="example-preview" aria-hidden="true"><span id="example-preview"></span></div>
-          </div>
-        </section>
-        <section class="panel source-panel" id="source-panel" aria-labelledby="source-title" hidden>
-          <div class="source-header">
-            <div><h3 id="source-title" tabindex="-1">Original request</h3><p id="source-description">Select a quote in the review to find it here.</p></div>
+          <details class="source-panel" id="source-panel" hidden>
+            <summary id="source-title">View original message</summary>
+            <div class="source-text" id="source-text" tabindex="0" role="region" aria-label="Original client message" data-lenis-prevent></div>
             <button class="button quiet" type="button" id="back-to-finding" hidden>Back to finding</button>
-          </div>
-          <div id="source-text" class="source-text" data-lenis-prevent></div>
+          </details>
+          <p class="privacy">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4m-4 4v2"/></svg>
+            Stays in your browser.
+          </p>
         </section>
-        <p class="privacy"><span aria-hidden="true">[&nbsp;·&nbsp;]</span> Your request stays in this tab.</p>
-      </div>
 
-      <section class="panel output-panel" id="output" aria-labelledby="result-heading">
-        <div class="panel-intro">
-          <span class="panel-index" aria-hidden="true">02</span>
-          <div><h3 id="result-heading" tabindex="-1">Brief review</h3><p id="result-subtitle">Evidence, an editable draft, and client questions.</p></div>
-        </div>
+        <section class="panel output-panel" id="output" aria-labelledby="result-heading">
+          <div class="panel-intro">
+            <div><h3 id="result-heading" tabindex="-1">Brief review</h3><p id="result-subtitle">Evidence, an editable draft, and client questions.</p></div>
+          </div>
 
-        <div id="empty-state" class="empty-state">
-          <div class="status-key" aria-hidden="true"><i></i><i></i><i></i></div>
-          <h3>Your brief starts here</h3>
-          <p>Paste a client message and select Review request, or load the example below.</p>
-          <button class="button secondary" id="run-example" type="button">Load and review an example</button>
-        </div>
+          <div id="empty-state" class="empty-state">
+            <h4>Your brief starts here</h4>
+            <p>Paste a client message and select Review request, or load the example below.</p>
+            <button class="button secondary" id="run-example" type="button">Load and review an example</button>
+          </div>
 
-        <div id="result-body" hidden>
-          <p class="stale-notice" id="stale-notice" hidden>The request has changed. Review it again to update these results.</p>
-          <div class="result-tabs" role="tablist" aria-label="Review output">
-            <button role="tab" type="button" id="tab-review" aria-controls="view-review" aria-selected="true">Review</button>
-            <button role="tab" type="button" id="tab-draft" aria-controls="view-draft" aria-selected="false" tabindex="-1">Draft &amp; checklist</button>
-            <button role="tab" type="button" id="tab-questions" aria-controls="view-questions" aria-selected="false" tabindex="-1">Client questions</button>
-            <i class="tab-underline" aria-hidden="true"></i>
-          </div>
-          <div class="tab-content">
-          <div id="view-review" role="tabpanel" aria-labelledby="tab-review" tabindex="0">
-            <div class="quote-summary">
-              <div><h3>Before you quote</h3><p id="quote-count"></p></div>
-              <button class="button secondary compact" id="go-questions" type="button">See questions</button>
+          <div id="result-body" hidden>
+            <p class="sr-only" id="review-summary" aria-live="polite" aria-atomic="true"></p>
+            <div class="filters" id="filters" role="group" aria-label="Filter findings"></div>
+            <p class="stale-notice" id="stale-notice" hidden>The request has changed. Review it again to update these results.</p>
+            <div class="result-tabs" role="tablist" aria-label="Review output">
+              <button role="tab" type="button" id="tab-review" aria-controls="view-review" aria-selected="true">Review</button>
+              <button role="tab" type="button" id="tab-draft" aria-controls="view-draft" aria-selected="false" tabindex="-1">Draft &amp; checklist</button>
+              <button role="tab" type="button" id="tab-questions" aria-controls="view-questions" aria-selected="false" tabindex="-1">Client questions</button>
             </div>
-            <div class="filters" id="filters" aria-label="Filter findings"></div>
-            <div id="findings" class="findings"></div>
-          </div>
-          <div id="view-draft" role="tabpanel" aria-labelledby="tab-draft" tabindex="0" hidden>
-            <div class="view-intro">
-              <div><h3>Editable brief</h3><p>Make it yours before you share. The source review stays linked to the original message.</p></div>
-              <button class="button secondary compact" type="button" id="copy-brief" aria-label="Copy brief"><span class="copy-label">Copy brief</span></button>
+            <div class="tab-content">
+              <div id="view-review" role="tabpanel" aria-labelledby="tab-review" tabindex="0">
+                <p class="tab-help">Check the findings and trace each quote to the original message.</p>
+                <div class="quote-summary">
+                  <div><h4>Before you quote</h4><p id="quote-count"></p></div>
+                  <button class="button quiet" id="go-questions" type="button">See questions</button>
+                </div>
+                <div id="findings" class="findings"></div>
+                <button class="button quiet" type="button" id="show-findings" aria-controls="findings" aria-expanded="false" hidden>Show all findings</button>
+              </div>
+              <div id="view-draft" role="tabpanel" aria-labelledby="tab-draft" tabindex="0" hidden>
+                <p class="tab-help">Edit the brief and check off deliverables before you share it.</p>
+                <div class="view-intro">
+                  <h4><label for="draft">Editable brief</label></h4>
+                  <button class="button primary" type="button" id="copy-brief"><span class="copy-label">Copy brief</span></button>
+                </div>
+                <textarea id="draft" rows="8" aria-label="Edit brief" spellcheck="true" data-lenis-prevent></textarea>
+                <div class="checklist-heading">
+                  <h4>Deliverables checklist</h4>
+                  <button id="add-item" class="button quiet" type="button">+ Add item</button>
+                </div>
+                <div id="checklist" class="checklist"></div>
+              </div>
+              <div id="view-questions" role="tabpanel" aria-labelledby="tab-questions" tabindex="0" hidden>
+                <p class="tab-help">Edit the wording, then copy the questions into your reply.</p>
+                <div class="view-intro">
+                  <h4>Questions for your client</h4>
+                  <button class="button primary" type="button" id="copy-questions"><span class="copy-label">Copy questions</span></button>
+                </div>
+                <div id="question-list"></div>
+                <button id="more-questions" type="button" class="button quiet" hidden>Show remaining questions</button>
+              </div>
             </div>
-            <label class="sr-only" for="draft">Edit brief</label>
-            <textarea id="draft" rows="10" spellcheck="true" data-lenis-prevent></textarea>
-            <div class="checklist-heading">
-              <h3>Deliverables checklist</h3>
-              <button id="add-item" class="button quiet compact" type="button">+ Add item</button>
-            </div>
-            <div id="checklist" class="checklist"></div>
           </div>
-          <div id="view-questions" role="tabpanel" aria-labelledby="tab-questions" tabindex="0" hidden>
-            <div class="view-intro">
-              <div><h3>Questions for your client</h3><p>Edit the wording, then copy the questions into your reply.</p></div>
-              <button class="button secondary compact" type="button" id="copy-questions" aria-label="Copy questions"><span class="copy-label">Copy questions</span></button>
-            </div>
-            <div id="question-list"></div>
-            <button id="more-questions" type="button" class="button quiet compact" hidden>Show remaining questions</button>
-          </div>
-          </div>
-        </div>
-      </section>
+        </section>
       </div>
     </section>
   </main>
@@ -450,7 +449,7 @@
     </ol>
     <button type="button" class="button primary" data-close>Got it</button>
   </dialog>
-  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+  <dialog class="workspace-dialog" id="confirm-dialog" aria-labelledby="confirm-title">
     <div class="dialog-header"><h2 id="confirm-title"></h2></div>
     <p id="confirm-message"></p>
     <div class="dialog-actions">
@@ -458,7 +457,7 @@
       <button id="discard-edits" type="button" class="button primary"></button>
     </div>
   </dialog>
-  <dialog id="clipboard-dialog" aria-label="Copy manually">
+  <dialog class="workspace-dialog" id="clipboard-dialog" aria-label="Copy manually">
     <div class="dialog-header"><h2>Copy manually</h2><button type="button" class="icon-button" data-close aria-label="Close copy window">×</button></div>
     <p>Clipboard access is unavailable. The text below is selected for you.</p>
     <label class="sr-only" for="clipboard-text">Text to copy</label>

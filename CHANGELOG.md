@@ -1,5 +1,12 @@
 # BriefReady changelog
 
+## Workspace refresh
+
+- Replaced the dark console with two light cards, a Paste/Review/Copy guide, and a single-column mobile layout.
+- Added status filters and a five-item preview ordered Confirmed, Unclear, then Missing. Evidence links open the original-message accordion and highlight the exact matching text.
+- Simplified the brief, checklist, and question editors. Completed deliverables show a check and a slash.
+- Added concise review and clipboard feedback, reduced-motion-aware fades, and visible keyboard focus.
+
 ## Submission release
 
 - Added the four-click sample-to-copy flow and visible review summaries.

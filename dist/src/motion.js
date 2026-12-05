@@ -11,11 +11,7 @@ const viewport = $(".how-viewport");
 const rail = $(".how-track");
 const panels = $$(".how-panel");
 const digits = $$(".odometer span").map(node=>node.textContent);
-const input = $("#request");
 const viewAnimations = new Map();
-let tabGhost = null;
-let rowFrames = null;
-let scrollTicket = 0;
 
 function animate(node, frames, options={}) {
   if (!node) return null;
@@ -336,7 +332,7 @@ function installPointer(gsap) {
     requestAnimationFrame(measure);
   };
   const move=event=>{
-    if(event.pointerType!=="mouse"||$("dialog[open]")||!finePointer.matches){hide();return;}
+    if(event.pointerType!=="mouse"||event.target.closest?.("#workspace")||$("dialog[open]")||!finePointer.matches){hide();return;}
     if(!root.classList.contains("cursor-active")){
       gsap.set(ring,{x:event.clientX-16,y:event.clientY-16,scale:1});
       root.classList.add("cursor-active");
@@ -456,188 +452,36 @@ function sampleFrames() {
   requestAnimationFrame(sample);
 }
 
-function syncNumbers() {
-  const gutter=$("#editor-lines");
-  const info=getComputedStyle(input);
-  const available=input.clientWidth-parseFloat(info.paddingLeft)-parseFloat(info.paddingRight);
-  const cols=Math.max(1,Math.floor(available/(parseFloat(info.fontSize)*.602)));
-  gutter.textContent=input.value.split("\n").map((line,i)=>{
-    let rendered=1, position=0;
-    for(const word of line.split(/(?<=\s)|(?=\s)/)) {
-      const length=Array.from(word).length;
-      if(position && length<=cols && position+length>cols){rendered++;position=0;}
-      position+=length;
-      if(position>cols){
-        rendered+=Math.floor((position-1)/cols);
-        position=(position-1)%cols+1;
-      }
-    }
-    return String(i+1).padStart(2,"0")+"\n".repeat(rendered);
-  }).join("").trimEnd();
-  gutter.style.transform=`translateY(${-input.scrollTop}px)`;
-}
-
-function syncUnderline(control, motion=true) {
-  const underline=$(".tab-underline");
-  if(!control||!underline||control.getClientRects().length===0)return;
-  if(reduced.matches){
-    delete root.dataset.uiMotion;
-    return;
-  }
-  const before=getComputedStyle(underline).transform;
-  root.dataset.uiMotion="true";
-  const after=`translateX(${control.offsetLeft}px) scaleX(${control.offsetWidth})`;
-  underline.style.transform=after;
-  if(motion&&before!=="none")keepAnimation("tab",underline,[{transform:before},{transform:after}],{duration:250});
-}
-
-function snapshotGhost(node) {
-  const ghost=node.cloneNode(true);
-  ghost.removeAttribute("id");
-  ghost.removeAttribute("role");
-  ghost.removeAttribute("aria-labelledby");
-  ghost.setAttribute("aria-hidden","true");
-  ghost.inert=true;
-  ghost.querySelectorAll("[id]").forEach(child=>child.removeAttribute("id"));
-  return ghost;
-}
-
-function tabBefore(panel) {
-  if(!panel||panel.hidden||reduced.matches)return;
-  tabGhost?.remove();
-  tabGhost=snapshotGhost(panel);
-  tabGhost.classList.add("fade-ghost");
-  panel.parentNode.append(tabGhost);
-}
-
-function changeTab({control,changed}) {
-  syncUnderline(control,changed);
-  if(!changed)return;
-  const panel=document.getElementById(control.getAttribute("aria-controls"));
-  animate(panel,[{opacity:.45,transform:"translateY(12px)"},{opacity:1,transform:"translateY(0)"}],{duration:265});
-  if(tabGhost){
-    const ghost=tabGhost;
-    tabGhost=null;
-    animate(ghost,[{opacity:1,transform:"translateY(0)"},{opacity:0,transform:"translateY(-8px)"}],{duration:195})
-      .onfinish=()=>ghost.remove();
-  }
-}
-
-function playReview(findings) {
-  if(!reduced.matches) {
-    const line=$(".scan-line");
-    const height=input.offsetHeight;
-    keepAnimation("scan",line,[{transform:"translateY(0)",opacity:0},{transform:`translateY(${height*.12}px)`,opacity:1,offset:.12},
-      {transform:`translateY(${height}px)`,opacity:0}],{duration:700});
-    keepAnimation("editor",input,[{opacity:1},{opacity:.65,offset:.24},{opacity:1}],{duration:630});
-  }
-  for(const [i,card] of Array.from(findings.children).slice(0,18).entries()) {
-    animate(card,[{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"translateY(0)"}],
-      {duration:360,delay:reduced.matches?0:Math.min(i*35,245),fill:"backwards"});
-  }
-}
-
-function flashQuote(mark) {
-  if(!mark)return;
-  if(reduced.matches){
-    animate(mark,[{opacity:.55},{opacity:1}]);
-    return;
-  }
-  const line=document.createElement("i");
-  line.setAttribute("aria-hidden","true");
-  mark.append(line);
-  animate(line,[{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(1.08,1.55)"}],{duration:700}).onfinish=()=>line.remove();
-}
-
-function listBefore({container,row,removed}) {
-  if(reduced.matches)return;
-  const rows=$$(".check-row",container);
-  rowFrames=rows.map(node=>node.getBoundingClientRect());
-  if(!removed||!row)return;
-  const box=rowFrames[rows.indexOf(row)];
-  const ghost=snapshotGhost(row);
-  ghost.style.cssText=`position:fixed;z-index:7;left:${box.left}px;top:${box.top}px;width:${box.width}px;pointer-events:none;`;
-  document.body.append(ghost);
-  animate(ghost,[{opacity:1,transform:"scaleY(1)",clipPath:"inset(0)"},{opacity:0,transform:"scaleY(.68)",clipPath:"inset(46% 0 46% 0)"}],
-    {duration:240}).onfinish=()=>ghost.remove();
-}
-
-function listAfter({container,index,removed}) {
-  const rows=$$(".check-row",container);
-  const old=rowFrames;
-  rowFrames=null;
-  if(reduced.matches||!old){
-    if(!removed)animate(rows[index],[{opacity:0},{opacity:1}]);
-    return;
-  }
-  const next=rows.map(node=>node.getBoundingClientRect());
-  for(const [i,row] of rows.entries()) {
-    if(!removed&&i===index) {
-      animate(row,[{opacity:0,transform:"scaleY(.74)",clipPath:"inset(43% 0)"},{opacity:1,transform:"scaleY(1)",clipPath:"inset(0)"}],{duration:350});
-      continue;
-    }
-    const prior=old[removed&&i>=index?i+1:i];
-    if(prior) {
-      const dy=prior.top-next[i].top;
-      if(dy)animate(row,[{transform:`translateY(${dy}px)`},{transform:"translateY(0)"}],{duration:320});
-    }
-  }
-}
-
 const copyTimers=new WeakMap();
 function showCopied(message) {
-  const selector={"Brief and checklist copied.":"#copy-brief","Client questions copied.":"#copy-questions"}[message];
-  if(!selector)return;
+  const copy={"Brief and checklist copied.":["#copy-brief","Copy brief"],"Client questions copied.":["#copy-questions","Copy questions"]}[message];
+  if(!copy)return;
+  const [selector,text]=copy;
   const button=$(selector);
   const label=$(".copy-label",button);
   clearTimeout(copyTimers.get(button));
-  $(".copy-wipe",button)?.remove();
   label.textContent="Copied ✓";
-  button.classList.add("copy-success");
-  const wipe=document.createElement("i");
-  wipe.className="copy-wipe";
-  wipe.setAttribute("aria-hidden","true");
-  button.prepend(wipe);
-  animate(wipe,[{clipPath:"inset(0 100% 0 0)",opacity:1},{clipPath:"inset(0 0% 0 0)",opacity:1}],{duration:340});
   copyTimers.set(button,setTimeout(()=>{
-    wipe.remove();
-    label.textContent=button.getAttribute("aria-label");
-    button.classList.remove("copy-success");
+    label.textContent=text;
   },1500));
 }
 
-function installExamplePreviews() {
-  const preview=$("#example-preview");
-  for(const button of $$("[data-example-text]")){
-    const reveal=()=>{
-      preview.textContent=button.dataset.exampleText;
-      keepAnimation("example",preview,[{clipPath:"inset(0 100% 0 0)",opacity:1},{clipPath:"inset(0 0% 0 0)",opacity:1}],
-        {duration:690,easing:"steps(26, end)"});
-    };
-    const hide=()=>{preview.textContent="";};
-    button.addEventListener("pointerenter",reveal);
-    button.addEventListener("focus",reveal);
-    button.addEventListener("pointerleave",hide);
-    button.addEventListener("blur",hide);
-  }
+function fadeWorkspace(key,node) {
+  if(!reduced.matches)keepAnimation(key,node,[{opacity:.9,transform:"translateY(4px)"},{opacity:1,transform:"translateY(0)"}],{duration:200});
 }
 
 window.addEventListener("briefready:view",event=>{
   const {detail}=event;
   switch(detail.type){
-    case "input": syncNumbers(); break;
-    case "tab-before": tabBefore(detail.panel); break;
-    case "tab": changeTab(detail); break;
-    case "review": playReview(detail.findings); break;
-    case "quote": flashQuote(detail.mark); break;
-    case "list-before": listBefore(detail); break;
-    case "list-after": listAfter(detail); break;
-    case "tick":
-      animate(detail.tick,[{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)"}],{duration:285});
+    case "tab":
+      if(detail.changed)fadeWorkspace("tab",document.getElementById(detail.control.getAttribute("aria-controls")));
+      break;
+    case "review":
+      fadeWorkspace("review",detail.findings);
       break;
     case "toast":
       showCopied(detail.message);
-      keepAnimation("toast",detail.status,[{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"translateY(0)"}],{duration:250});
+      fadeWorkspace("toast",detail.status);
       break;
   }
 });
@@ -658,33 +502,7 @@ installReveals();
 installAnchors();
 installPanelControls();
 installParseDemo();
-installExamplePreviews();
-
-syncNumbers();
-
-let sizeScheduled=false;
-const resizeWorkspace=()=>{
-  if(sizeScheduled)return;
-  sizeScheduled=true;
-  requestAnimationFrame(()=>{
-    sizeScheduled=false;
-    syncNumbers();
-    syncUnderline($('[role="tab"][aria-selected="true"]'),false);
-  });
-};
-new ResizeObserver(resizeWorkspace).observe(input);
-new ResizeObserver(resizeWorkspace).observe($(".result-tabs"));
-input.addEventListener("scroll",()=>{
-  if(scrollTicket)return;
-  scrollTicket=requestAnimationFrame(()=>{
-    scrollTicket=0;
-    $("#editor-lines").style.transform=`translateY(${-input.scrollTop}px)`;
-  });
-},{passive:true});
-
-for(const query of [reduced,desktop,finePointer]) query.addEventListener("change",()=>{
-  resizeWorkspace();configure();
-});
+for(const query of [reduced,desktop,finePointer]) query.addEventListener("change",configure);
 configure();
 if(document.readyState==="complete")sampleFrames();
 else window.addEventListener("load",sampleFrames,{once:true});
