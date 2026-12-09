@@ -4,11 +4,22 @@
 
 BriefReady helps freelancers and small web studios review an English-language client request before estimating the job. It separates confirmed requirements from unclear wording and missing decisions, links findings to the original message, and prepares an editable brief, deliverables checklist, and questions for the client.
 
-**Team NovaRise · CodeAstra India 2026**
+**Team NovaRise · CodeAstra India 2026 finalist · Aditya S Sheregar (solo team leader)**
 
 [Live demo](https://briefready-novarise.vercel.app/) · [Open the workspace](https://briefready-novarise.vercel.app/#workspace)
 
-## Try it in four clicks
+## Try the final-round workflow
+
+[Open the reviewed booking and checkout example](https://briefready-novarise.vercel.app/?demo=final#workspace). The original request includes a contact form, bookings and checkout, and says “Aim for next Friday.”
+
+1. Select **Review a client reply**. Paste `Send form enquiries to hello@studio.com. Use Stripe at checkout.` and select **Find matching answers**.
+2. Approve the **Form submission destination** answer only. The payment suggestion stays available for separate approval. The launch date stays unclear. In **Review**, use **Show all findings** and select the inbox quote to see the preserved reply in context.
+3. Open **Draft & checklist**. Under **Contact form**, expand **Add owner and acceptance check**. Set the owner to “Aditya” and the check to “Send a test enquiry and confirm it arrives at hello@studio.com.” **Copy brief** includes these exact edits.
+4. Open **Client questions** and show the remaining questions. Booking availability, booking confirmation, payment method and test-order outcome appear when missing for an included feature. Approve the Stripe answer and the payment question closes. The other open decisions remain.
+
+For unusual wording, **Link an answer yourself** lets the reviewer choose one supported open decision and one quoted clause before approving. **Undo approval** restores the preceding review. The original source stays accessible throughout.
+
+## Try the original review in four clicks
 
 From the landing page, select **Try a sample request** → **Review request** → **Draft & checklist** → **Copy brief**. To use your own request, open the workspace, paste the client's message, and select **Review request**.
 
@@ -18,7 +29,7 @@ From the landing page, select **Try a sample request** → **Review request** �
 | **Draft & checklist** | Edit the brief, add or remove deliverables, mark items complete, and copy the brief with checklist status included. |
 | **Client questions** | Edit and copy questions grouped by what to ask before quoting and before kickoff. |
 
-The studio sample confirms Home and Contact pages and a contact form, flags “next Friday” as unclear, and asks where form submissions should go before quoting. Two other samples cover conflicting launch dates and a well-specified online store.
+The studio sample confirms Home and Contact pages and a contact form, flags “next Friday” as unclear, and asks where form submissions should go before quoting. Three more examples cover conflicting launch dates, a fully specified store, and a booking-and-checkout project with unanswered implementation questions.
 
 ## Tech stack
 
@@ -32,7 +43,7 @@ The studio sample confirms Home and Contact pages and a contact form, flags “n
 | Verification | Node.js test runner, Playwright 1.62.1, and Lighthouse 13.7.0 | Engine tests, Chromium workflow checks, and desktop/mobile audits |
 | Hosting | GitHub and Vercel | Version control and automatic production deployment from `main` |
 
-The app needs no framework, server runtime, database, account, or API key. The npm packages are for verification. The workspace remains usable when the optional animation scripts are unavailable and supports reduced-motion preferences.
+The client message and replies are processed on the device. The app needs no framework, server runtime, database, account, or API key. The npm packages are for verification. The workspace remains usable when the optional animation scripts are unavailable and supports reduced-motion preferences.
 
 ## How the review works
 
@@ -58,8 +69,9 @@ Open [http://localhost:8000](http://localhost:8000/). The files in `dist/` are s
 
 | Path | Responsibility |
 | --- | --- |
-| [`dist/index.html`](dist/index.html) and [`dist/styles.css`](dist/styles.css) | Page structure and responsive workspace styles |
+| [`dist/index.html`](dist/index.html), [`dist/styles.css`](dist/styles.css) and [`dist/workspace.css`](dist/workspace.css) | Page structure and responsive workspace styles |
 | [`dist/engine.mjs`](dist/engine.mjs) | Rule-based analysis, evidence offsets, question ordering, and output formatting |
+| [`dist/decisions.mjs`](dist/decisions.mjs) and [`dist/replies.mjs`](dist/replies.mjs) | Feature-specific decision rules, evidence-backed reply proposals, approval, and draft merging |
 | [`dist/app.mjs`](dist/app.mjs) | Workspace interactions, editing, undo, clipboard, and refresh recovery |
 | [`dist/src/`](dist/src) and [`dist/story.css`](dist/story.css) | Illustration poses, landing-page motion, and fallbacks |
 | [`test/engine.test.mjs`](test/engine.test.mjs) and [`test/e2e/`](test/e2e) | Engine and browser regression tests |
@@ -67,7 +79,7 @@ Open [http://localhost:8000](http://localhost:8000/). The files in `dist/` are s
 
 ## Run verification
 
-Run the 22 engine tests with Node.js. These tests do not require an npm install.
+Run the original 22 engine checks and the finalist regressions with Node.js. These tests do not require an npm install.
 
 ```sh
 npm test
@@ -82,6 +94,15 @@ npm run test:e2e
 ```
 
 The suite starts a local server and checks review output, evidence links, clipboard behavior, keyboard navigation, viewport changes, and motion fallbacks. It also runs Lighthouse audits on desktop and mobile. Set `CHROME_PATH` to a local Chrome or Chromium executable when needed. Keep the machine idle for timing checks.
+
+## Implementation and testing notes
+
+- **Evidence and approval.** Each finding has a stable decision key. Original and reply quotes store start and end offsets. Applying a proposal rechecks the current decision, records the reply, updates the findings and question queue, and merges changes into the editable handoff. Approval is per decision. A custom draft, surviving question edits and checklist edits carry forward.
+- **Feature-specific scope.** Four dependent decisions cover booking availability, booking confirmation, checkout payment handling and observable test-order success. Confirmed inclusion activates them. Exclusions and existing answers suppress the corresponding questions. Approving previously tentative feature scope can open new decisions.
+- **Delivery responsibility.** Each checklist row holds a completion flag, owner and acceptance check. The interface flags missing fields. Once either field is populated, copied text shows both and marks the missing counterpart. Clipboard-denied browsers get a selectable manual copy dialog.
+- **Coverage.** The suites exercise ambiguity, conflicting dates, exact offsets, partial approval, unrelated replies, duplicate approval, manual evidence links, copied handoffs, undo, same-tab reload, four screen widths and motion fallbacks. Run just the finalist browser cases with `BR_GROUP=finalist npm run test:e2e` after installing the development dependencies.
+- **Practical limits.** Inputs are English website requests and replies of up to 10,000 characters each. The rules recognise common wording. A freelancer decides whether an unfamiliar response actually answers a question. A fresh tab starts a new workspace. Copy the handoff to keep it beyond the browser session.
+- **Team contribution.** Aditya S Sheregar is NovaRise's sole participant, responsible for product decisions, the implementation, verification, deployment and submission materials. Development and reporting used AI-assisted tools. The deployed review engine uses deterministic browser-local rules.
 
 ## Deployment
 

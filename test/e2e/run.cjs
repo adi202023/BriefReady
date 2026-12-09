@@ -23,7 +23,7 @@ const server = http.createServer(async (req,res)=>{
 });
 
 async function main() {
-  execFileSync(process.execPath,['--test','test/engine.test.mjs'],{cwd:root,stdio:'inherit'});
+  execFileSync(process.execPath,['--test','test/engine.test.mjs','test/finalist.test.mjs'],{cwd:root,stdio:'inherit'});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const url = 'http://127.0.0.1:'+server.address().port+'/';
   let failures=0;
@@ -54,6 +54,7 @@ async function main() {
   }
   try{
     if(!process.env.BR_GROUP || process.env.BR_GROUP==='functional')await runFunctional(fresh);
+    if(!process.env.BR_GROUP || process.env.BR_GROUP==='finalist')await require('./finalist.cjs').runFinalist(fresh);
     if(!process.env.BR_GROUP || process.env.BR_GROUP==='experience')await runExperience(fresh);
     if(!process.env.BR_GROUP || process.env.BR_GROUP==='lighthouse'){
       const cli=path.resolve(path.dirname(require.resolve('lighthouse/package.json')),'cli/index.js');

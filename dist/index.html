@@ -12,6 +12,9 @@
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./workspace.css">
   <link rel="stylesheet" href="./story.css">
+  <link rel="modulepreload" href="./engine.mjs">
+  <link rel="modulepreload" href="./replies.mjs">
+  <link rel="modulepreload" href="./decisions.mjs">
   <script type="module" src="./app.mjs"></script>
   <script type="module" src="./src/motion.js"></script>
 </head>
@@ -366,6 +369,11 @@
             <div class="source-text" id="source-text" tabindex="0" role="region" aria-label="Original client message" data-lenis-prevent></div>
             <button class="button quiet" type="button" id="back-to-finding" hidden>Back to finding</button>
           </details>
+          <details class="source-panel" id="reply-source" hidden>
+            <summary id="reply-source-title">View client reply</summary>
+            <div class="source-text" id="reply-source-text" tabindex="0" aria-label="Client reply evidence" role="region" data-lenis-prevent></div>
+            <button class="button quiet" type="button" id="back-from-reply">Back to finding</button>
+          </details>
           <p class="privacy">
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4m-4 4v2"/></svg>
             Stays in your browser.
@@ -399,6 +407,7 @@
                   <div><h4>Before you quote</h4><p id="quote-count"></p></div>
                   <button class="button quiet" id="go-questions" type="button">See questions</button>
                 </div>
+                <button class="button secondary" id="go-reply" type="button">Review a client reply</button>
                 <div id="findings" class="findings"></div>
                 <button class="button quiet" type="button" id="show-findings" aria-controls="findings" aria-expanded="false" hidden>Show all findings</button>
               </div>
@@ -413,10 +422,28 @@
                   <h4>Deliverables checklist</h4>
                   <button id="add-item" class="button quiet" type="button">+ Add item</button>
                 </div>
+                <p id="handoff-status" aria-live="polite"></p>
                 <div id="checklist" class="checklist"></div>
               </div>
               <div id="view-questions" role="tabpanel" aria-labelledby="tab-questions" tabindex="0" hidden>
-                <p class="tab-help">Edit the wording, then copy the questions into your reply.</p>
+                <p class="tab-help">Edit and copy the questions shown. Select “Show remaining questions” to include the full list.</p>
+                <details class="reply-workbench" id="reply-panel">
+                  <summary>Review a client reply</summary>
+                  <label for="client-reply">What did the client say?</label>
+                  <p>Paste their follow-up. Check each suggested answer before you approve it.</p>
+                  <textarea id="client-reply" rows="3" data-lenis-prevent placeholder="Send form enquiries to hello@studio.com."></textarea>
+                  <div class="reply-actions"><button class="button primary" id="match-reply" type="button">Find matching answers</button>
+                    <button class="button quiet" id="sample-reply" type="button">Try a sample reply</button></div>
+                  <p id="reply-feedback" role="status"></p>
+                  <div id="reply-proposals"></div>
+                  <details id="manual-link" hidden>
+                    <summary>Link an answer yourself</summary>
+                    <p>Use this when you recognise an answer the rules missed. Your approval closes the selected decision.</p>
+                    <label for="manual-question">Open decision</label><select id="manual-question"></select>
+                    <label for="manual-clause">Exact words from the reply</label><select id="manual-clause"></select>
+                    <button class="button secondary" id="approve-link" type="button" disabled>Approve this link</button>
+                  </details>
+                </details>
                 <div class="view-intro">
                   <h4>Questions for your client</h4>
                   <button class="button primary" type="button" id="copy-questions"><span class="copy-label">Copy questions</span></button>

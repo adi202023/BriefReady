@@ -2,7 +2,7 @@
   "name": "briefready",
   "private": true,
   "scripts": {
-    "test": "node --test test/engine.test.mjs",
+    "test": "node --test test/*.test.mjs",
     "test:e2e": "node test/e2e/run.cjs"
   },
   "devDependencies": {

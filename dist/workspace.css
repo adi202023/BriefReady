@@ -268,3 +268,23 @@ html.cursor-active:has(#workspace:hover) :is(.cursor-dot,.cursor-ring){display:n
 #workspace .source-panel{scroll-margin-block:16px}
 #workspace .input-actions .quiet:disabled{background:none}
 #workspace .check-row input[type=text]{min-height:44px}
+
+#workspace .reply-workbench,#workspace .reply-match{
+  border:1px solid var(--work-border);border-radius:8px;padding:12px 16px;margin:8px 0 16px;
+}
+#workspace .reply-workbench{background:var(--work-page)}
+#workspace .reply-workbench summary,#workspace .handoff-details summary{min-height:44px}
+#workspace .reply-workbench p,#workspace #handoff-status{color:var(--work-secondary);margin:4px 0 8px}
+#workspace .reply-match{background:white;margin:8px 0}
+#workspace .reply-match blockquote{margin:8px 0;padding:8px 12px;border-left:3px solid var(--work-ink);background:#FFFBDF;overflow-wrap:anywhere}
+#workspace .reply-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+#workspace .handoff-details{grid-column:1/-1;min-width:0;padding-inline:8px}
+#workspace .handoff-field,#workspace .reply-workbench label{display:block;font-weight:650;margin:8px 0}
+#workspace .handoff-field textarea,#workspace #client-reply{display:block;width:100%;min-height:44px;margin:4px 0;padding:8px;resize:vertical}
+#workspace .reply-evidence::after{content:"See in client reply"}
+#workspace #go-reply{margin-bottom:12px}
+#workspace #manual-link{border-top:1px solid var(--work-border);padding-top:8px}
+#workspace #manual-link select{font:inherit;color:var(--work-ink);background:white;border:1px solid var(--work-control);border-radius:6px;min-height:44px;width:100%;max-width:100%;padding:6px}
+#workspace #manual-link select:focus-visible{outline:3px solid #2B5BFF;outline-offset:2px}
+#workspace #approve-link{margin-top:12px}
+#workspace .answer-origin{font-weight:650;color:var(--work-confirmed)}

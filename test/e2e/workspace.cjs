@@ -10,18 +10,21 @@ async function copy(p,id,expected){
   await p.waitForFunction(want=>navigator.clipboard.readText().then(value=>value===want),expected);
 }
 async function runFunctional(fresh){
-  for(const [i,counts] of [[0,[4,2,3]],[1,[4,2,1]],[2,[9,0,0]]]){
+  for(const [i,counts] of [[0,[4,2,3]],[1,[4,2,1]],[2,[11,0,0]],[3,[6,1,6]]]){
     await fresh('example '+(i+1)+' evidence, source offsets, counts, filters',async p=>{
       await example(p,i);
       const source=await p.locator('#request').inputValue();
       const rows=p.locator('#findings article');
       assert.equal(await rows.count(),counts.reduce((a,b)=>a+b));
+      if (await p.locator("#show-findings").isVisible()) await click(p,"show-findings");
       for(const quote of await p.locator('#findings .evidence').all()){
-        const text=(await quote.innerText()).slice(1,-1);
+        const text=(await quote.textContent()).slice(1,-1);
         await quote.click();
         const mark=p.locator('#source-text mark');
         assert.equal(await mark.textContent(),text);
-        assert.equal(await mark.evaluate(n=>n.previousSibling.textContent.length),source.indexOf(text));
+        const start=await mark.evaluate(n=>n.previousSibling.textContent.length);
+        assert.equal(source.slice(start,start+text.length),text);
+        if(source.indexOf(text)===source.lastIndexOf(text)) assert.equal(start,source.indexOf(text));
         assert.equal(await p.locator('#source-text').textContent(),source);
         await p.waitForFunction(()=>{const r=document.querySelector('#source-text mark').getBoundingClientRect();return r.top<innerHeight&&r.bottom>0;});
       }

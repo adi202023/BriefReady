@@ -126,7 +126,7 @@ function installAnchors() {
         heading.focus({preventScroll:true});
       }
       if(location.hash!==id)history.pushState(null,"",id);
-      scrollTo(target);
+      scrollTo(target,{instant:id==="#workspace"});
     });
   }
 }
@@ -385,7 +385,11 @@ function lightweight() {
 
 function startScenes() {
   const {gsap, ScrollTrigger, Lenis} = window;
-  const full = !lightweight() && Boolean(gsap && ScrollTrigger);
+  // A late animation download must never insert pinned spacers under a user
+  // who already followed a link or started editing in the workspace.
+  const usingWorkspace = !runtime.scene && (location.hash === "#workspace" ||
+    document.activeElement?.closest("#workspace"));
+  const full = !usingWorkspace && !lightweight() && Boolean(gsap && ScrollTrigger);
   if (runtime.scene && full) return;
   runtime.scene?.finish();
   runtime.scene = null;

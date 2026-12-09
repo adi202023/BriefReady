@@ -1,5 +1,13 @@
 # BriefReady changelog
 
+## Round 3 · Finalist release
+
+- Added a client-reply review with exact quote evidence, separate approvals, explicit manual linking, undo and same-tab recovery.
+- Added handoff owners, acceptance checks and completeness feedback per deliverable. Copy includes their current values.
+- Added conditional booking and checkout questions, with independent resolution and scope-aware suppression.
+- Added a direct worked example, desktop/mobile workflow checks, and regressions for ambiguous inputs and stale proposals.
+- Updated evidence tests for expandable findings and kept late-loading motion from disrupting the workspace.
+
 ## Workspace refresh
 
 - Replaced the dark console with two light cards, a Paste/Review/Copy guide, and a single-column mobile layout.

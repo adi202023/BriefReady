@@ -1,9 +1,12 @@
+import {decisionAnswer, featureDecisions} from "./decisions.mjs";
+
 export const MAX_INPUT = 10000;
 
 export const EXAMPLES = [
   {label: "Studio website", text: "Build a modern website with Home and Contact pages and a contact form. We’ll supply the logo. Aim for next Friday."},
   {label: "Conflicting launch dates", text: "Build a website with Home, Services and Contact pages. Launch on 12 December 2026. Launch on 19 December 2026. Maybe add online bookings. No payments. Client will provide the page copy."},
-  {label: "Clear e-commerce scope", text: "Build an online store with Home, Shop and Contact pages. Use Shopify. Include checkout and product search. No subscriptions. Launch by 20 December 2026. Client will provide all product photos and page copy. Sign-off requires a successful test order."},
+  {label: "Clear e-commerce scope", text: "Build an online store with Home, Shop and Contact pages. Use Shopify. Include checkout and product search. No subscriptions. Launch by 20 December 2026. Client will provide all product photos and page copy. Use Stripe at checkout. Sign-off requires a test order that produces a receipt."},
+  {label: "Booking & checkout", text: "Build a website with Home and Contact pages. Include a contact form, online bookings and checkout. Aim for next Friday. Client will supply the copy."},
 ];
 
 const FEATURES = [
@@ -52,7 +55,7 @@ const CLEAN = (s) => s.trim().replace(/^[•*\-\s]+|[.!?,;\s]+$/g, "");
 const occurs = (pattern, s) => { pattern.lastIndex = 0; return pattern.test(s); };
 const all = (pattern, s) => [...s.matchAll(new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : pattern.flags+"g"))];
 
-function clauses(source) {
+export function clauses(source) {
   const separators = /[;\n]+|[.!?](?=\s|$)|,\s+(?=(?:but|however|except)\b)|\s+(?:but|however)\s+(?=(?:no|do not|don['’]t|we|you|client|exclude|include|add)\b)|,?\s+and\s+(?=(?:launch|kickoff|kick off|deliver|review|go live|draft)\s+(?:by|on|is due)\b)/gi;
   const pieces = [];
   let start = 0;
@@ -181,7 +184,8 @@ export function analyze(raw) {
     for (const span of row.evidence) if (!prior.evidence.some(x=>x.start===span.start && x.end===span.end)) prior.evidence.push(span);
   };
 
-  for (const span of clauses(raw)) {
+  const spans = clauses(raw);
+  for (const span of spans) {
     const text=span.text;
     const clean=CLEAN(text);
     const tentative=HEDGE.test(text) || text.trimEnd().endsWith("?") || /\b(?:we|i|you) can\b/i.test(text);
@@ -228,6 +232,10 @@ export function analyze(raw) {
       recognized=true;
       // Approval text can mention a feature without creating a second deliverable.
       const excluded=featureExclusion(text,hit.index,hit[0].length);
+      // Implementation details mention the feature without reopening its agreed scope.
+      const detailKeys = key === "booking" ? ["booking-availability","booking-confirmation"] :
+        key === "checkout" ? ["checkout-payment","checkout-test"] : [];
+      if (!excluded && !tentative && !explicit && detailKeys.some(k=>decisionAnswer(k,span))) continue;
       if (approval && !/\b(?:include|add|build|implement|with)\b/i.test(text) && !excluded) continue;
       if (excluded && !tentative) {
         add(finding(key,title,"Confirmed",span,`Excluded: ${title.toLowerCase()}`,{excluded:true,question,why,rank:9,phase:"quote"}));
@@ -243,7 +251,7 @@ export function analyze(raw) {
       recognized=true;
       if (!tentative && !/\b(?:where|tbd|tbc|someone|decide|to be decided)\b/i.test(text) && !occurs(OUT_OF_SCOPE,text)) {
         add(finding("form-destination","Form submission destination","Confirmed",span,clean));
-      } else add(openDecision("form-destination","Form submission destination","Where should form submissions go?","Routing affects how the form is built.",10,span));
+      } else add(openDecision("form-destination","Form submission destination","Where should form submissions go?","Routing affects how the form is built.",4,span));
     }
 
     const fixed=all(DATE,text);
@@ -338,12 +346,19 @@ export function analyze(raw) {
   if (!seen.has("project") && !seen.has("pages") && !seen.has("page-count") && !findings.some(x=>x.items.length)) add(openDecision("project","Project scope",...q.scope));
   if ((SITE.test(raw) || seen.has("page-count")) && !seen.has("pages")) add(openDecision("pages","Page list",...q.pages));
   if (seen.get("form")?.state==="Confirmed" && !seen.get("form").excluded && !seen.has("form-destination")) {
-    add(openDecision("form-destination","Form submission destination","Where should form submissions go?","Routing affects how the form is built and tested.",10));
+    add(openDecision("form-destination","Form submission destination","Where should form submissions go?","Routing affects how the form is built and tested.",4));
   }
   if (!timelineKnown.has("delivery") && !seen.has("delivery")) add(openDecision("delivery","Delivery or launch date",...q.deadline));
   if (!seen.has("copy-owner")) add(openDecision("copy-owner","Page copy ownership",...q.copy));
   if (!seen.has("approval")) add(openDecision("approval","Sign-off criteria",...q.approval));
 
+  const conditional = featureDecisions(findings, spans);
+  const covered = new Set(conditional.flatMap(row => row.evidence.map(span => span.start)));
+  const meaningful = findings.filter(row => !(row.key.startsWith("review-") && covered.has(row.evidence[0]?.start)));
+  return assemble(raw, [...meaningful, ...conditional]);
+}
+
+export function assemble(raw, findings, replies = []) {
   const canonical=(s)=>s.toLowerCase().trim();
   const checkKeys=new Set();
   const checklist=[];
@@ -361,7 +376,7 @@ export function analyze(raw) {
   const notes=findings.filter(x=>x.state==="Confirmed" && !x.items.length)
     .map(x=>`${x.title}: ${x.summary}`);
   const pending=[...new Set(findings.filter(x=>x.state!=="Confirmed").map(x=>x.title))];
-  return {source:raw,findings,checklist,questions:[...activeQuestions.values()],notes,pending};
+  return {source:raw,replies,findings,checklist,questions:[...activeQuestions.values()],notes,pending};
 }
 
 export function makeDraft(model) {
@@ -377,8 +392,14 @@ export function makeDraft(model) {
 }
 
 export function formatBrief(draft, checklist) {
-  const items=checklist.map(x=>({text:x.text.trim(),done:x.done})).filter(x=>x.text);
-  return [draft.trim(),"Deliverables checklist",items.length ? items.map(x=>`[${x.done?"x":" "}] ${x.text}`).join("\n") : "No deliverables entered."].filter(Boolean).join("\n\n");
+  const items=checklist.filter(x=>x.text.trim());
+  return [draft.trim(),"Deliverables checklist",items.length ? items.map(x=>[
+    `[${x.done?"x":" "}] ${x.text.trim()}`,
+    ...(x.owner?.trim() || x.acceptance?.trim() ? [
+      `    Owner: ${x.owner?.trim() || "Unassigned"}`,
+      `    Acceptance check: ${x.acceptance?.trim() || "Not specified"}`,
+    ] : []),
+  ].join("\n")).join("\n") : "No deliverables entered."].filter(Boolean).join("\n\n");
 }
 
 export function formatQuestions(questions) {
