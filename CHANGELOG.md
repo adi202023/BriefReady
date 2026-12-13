@@ -1,5 +1,10 @@
 # BriefReady changelog
 
+## README rewrite and a solid header bar
+
+- The README is rewritten to be quick to scan. It now covers the problem, the five steps, the worked case, the three Round 2 promises, a testing table, an architecture diagram, how to run it, and the roadmap. Screenshots are in `docs/readme/`.
+- The fixed site header now has a fully opaque background (`#ece7db`, previously 95% opaque). Before this change, page content scrolling underneath showed through the header, which was most visible on mobile.
+
 ## Step 5: request edits are no longer lost
 
 - The "Client request" box in step 5 used to be refilled with the saved request whenever step 5 redrew, for example after ticking a checklist item there. Anything typed in the box was lost, and it was also lost on reload.

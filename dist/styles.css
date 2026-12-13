@@ -34,7 +34,7 @@ p,h1,h2,h3,h4,blockquote{margin:0}
 [data-rule]{position:relative;border-top-color:transparent!important}
 [data-rule]::before{content:"";position:absolute;inset:-1px 0 auto;height:1px;background:currentColor;opacity:.45}
 .site-header{height:var(--header-h);display:flex;align-items:center;justify-content:space-between;gap:1.5rem;position:fixed;top:0;left:0;right:0;z-index:30}
-.site-header::before{content:"";position:absolute;inset:0 -50vw;z-index:-1;background:#ece7dbf2;border-bottom:1px solid #0d0d0b1f}
+.site-header::before{content:"";position:absolute;inset:0 -50vw;z-index:-1;background:#ece7db;border-bottom:1px solid #0d0d0b1f}
 body{padding-top:var(--header-h)}
 .brand{display:flex;gap:.65rem;align-items:center;text-decoration:none;font-size:1.35rem;letter-spacing:-.07em;font-weight:650}
 .header-actions{display:flex;gap:clamp(1rem,3vw,3.5rem);align-items:center;white-space:nowrap;font-size:.9rem;font-weight:650}
