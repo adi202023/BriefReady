@@ -4,7 +4,7 @@ export const MAX_INPUT = 10000;
 
 export const EXAMPLES = [
   {label: "Studio website", text: "Build a modern website with Home and Contact pages and a contact form. We’ll supply the logo. Aim for next Friday."},
-  {label: "Conflicting launch dates", text: "Build a website with Home, Services and Contact pages. Launch on 12 December 2026. Launch on 19 December 2026. Maybe add online bookings. No payments. Client will provide the page copy."},
+  {label: "Conflicting dates + bookings", text: "Build a website with Home, Services and Contact pages. Launch on 12 December 2026. Launch on 19 December 2026. Include online bookings. No payments. Client will provide the page copy."},
   {label: "Clear e-commerce scope", text: "Build an online store with Home, Shop and Contact pages. Use Shopify. Include checkout and product search. No subscriptions. Launch by 20 December 2026. Client will provide all product photos and page copy. Use Stripe at checkout. Sign-off requires a test order that produces a receipt."},
   {label: "Booking & checkout", text: "Build a website with Home and Contact pages. Include a contact form, online bookings and checkout. Aim for next Friday. Client will supply the copy."},
 ];
@@ -35,10 +35,15 @@ const RELATIVE = /\b(?:asap|urgent(?:ly)?|quickly|soon|(?:by )?next\s+(?:week|mo
 const HEDGE = /\b(?:maybe|perhaps|possibly|optional|consider(?:ing)?|might|could|ideally|if (?:possible|needed|the budget|we can|there is)|would be nice|nice.to.have|prefer(?:red|ably)?|thinking about|should we|not sure|aim for|tentative|to be confirmed|tbd|tbc|either)\b/i;
 const VAGUE = /\b(?:modern|simple|clean|premium|professional|beautiful|minimal(?:ist)?|nice|sleek|user.friendly|fast|scalable|affordable|some|basic|quick)\b/i;
 const OUT_OF_SCOPE = /\b(?:no\s+(?!need\b)|no need (?:for|to (?:add|build|include))\s+|(?:do|does|must|should)\s+not\s+(?:need|include|add|want|use|build|integrate)\s+|(?:don['’]t|doesn['’]t)\s+(?:need|include|add|want|use|build|integrate)\s+|without\s+(?:an?\s+)?|exclude\s+|skip\s+|out of scope\s*:?\s*)/ig;
-const INTENT = /\b(?:build|create|make|design|redesign|develop|launch|include|add|implement|need|want|must|should|require(?:s|d)?|will|use|deliver|integrate|allow|support|provide)\b/i;
-const SITE = /\b(?:website|web site|landing page|web app(?:lication)?|online (?:store|shop)|e-commerce (?:website|site|store)|portfolio site)\b/i;
+const INTENT = /\b(?:build|create|make|design|redesign|develop|launch|include|add|implement|needs?|wants?|must|should|require(?:s|d)?|will|use|deliver|integrate|allow|support|provide|quote for|looking for)\b/i;
+const SITE = /\b(?:website|web site|landing page|web app(?:lication)?|online (?:store|shop)|e-commerce (?:website|site|store)|portfolio site|new site)\b/i;
+// A requirement written as a noun phrase ("Website with Home and Contact pages.").
+const SITE_FRAGMENT = /^\s*(?:[-•*]\s*)?(?:an? )?(?:new )?(?:website|web site|online (?:store|shop)|portfolio site)\s+(?:with|for|including)\b/i;
 const PAGE_NAME = "(?:home(?:page)?|about(?: us)?|contact(?: us)?|services?|pricing|portfolio|projects?|shop|store|products?|blog|faq|careers?|testimonials?|team|menu|gallery|booking|checkout|privacy policy|terms and conditions)";
 const NAMED_PAGE = new RegExp(`\\b(?:${PAGE_NAME})(?:\\s*(?:,|&|and|\\+)\\s*(?:${PAGE_NAME}))*\\s+(?:pages?|sections?)\\b|\\bhomepage\\b`, "ig");
+// Custom page names are written capitalised in a list that ends in "pages".
+const CAP_PAGE = "(?!(?:One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|Single|The|A|An|More|Extra|Static|Web|Landing|Our|My|Your|All|Main|Key|Some|Several|Many|Few|Other|New|Additional|Website|Build|Include|Add|We|I|Please|Need|Its|Their)\\b)[A-Z][a-z'’-]+(?: Us)?";
+const LISTED_PAGE = new RegExp(`\\b${CAP_PAGE}(?:\\s*(?:,|&|and|\\+)\\s*${CAP_PAGE})*\\s+(?:pages?|sections?)\\b`, "g");
 const PAGES_AFTER = new RegExp(`\\b(?:pages?|sections?)\\s*:\\s*((?:${PAGE_NAME})(?:\\s*(?:,|&|and|\\+)\\s*(?:${PAGE_NAME}))*)`, "ig");
 const COUNT = /\b(?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|single)[ -](?:website\s+)?(?:pages?|sections?)(?!\s+copy)\b/ig;
 const PLATFORM = /\b(?:wordpress|shopify|webflow|squarespace|wix|framer|woocommerce)\b/i;
@@ -189,7 +194,7 @@ export function analyze(raw) {
     const text=span.text;
     const clean=CLEAN(text);
     const tentative=HEDGE.test(text) || text.trimEnd().endsWith("?") || /\b(?:we|i|you) can\b/i.test(text);
-    const explicit=commitment(text) && !tentative;
+    const explicit=(commitment(text) || SITE_FRAGMENT.test(text)) && !tentative;
     let recognized=false;
     const site = text.match(SITE);
     if (site) {
@@ -200,10 +205,12 @@ export function analyze(raw) {
       } else if (tentative) add(openDecision("project","Project type",...q.scope,span));
     }
 
-    for (const pages of [...all(NAMED_PAGE,text),...all(PAGES_AFTER,text)]) {
+    const lists=[...all(NAMED_PAGE,text),...all(LISTED_PAGE,text),...all(PAGES_AFTER,text)];
+    const widest=lists.filter((m,i)=>!lists.some((n,j)=>j!==i && n.index<=m.index && n.index+n[0].length>=m.index+m[0].length && (n[0].length>m[0].length || j<i)));
+    for (const pages of widest) {
       recognized=true;
       const items=pageLabels(pages[0]);
-      const listedWithHeader=/\b(?:pages?|sections?)\s*:/i.test(text);
+      const listedWithHeader=/\b(?:pages?|sections?)\s*:/i.test(text) || text.trim().replace(/[.!]+$/,"")===pages[0];
       const excluded=featureExclusion(text,pages.index);
       const record = (explicit || (listedWithHeader && !tentative)) && !excluded;
       if (record) add(finding("pages","Pages and sections","Confirmed",excerpt(span,pages),items.join(", "),{items}));

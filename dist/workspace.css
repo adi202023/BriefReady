@@ -1,290 +1,772 @@
-/* Workspace palette applies only to the editor, its dialogs, and feedback. */
-:is(#workspace,.workspace-dialog,#toast){
-  --work-page:#F4F1E8;
-  --work-surface:#FFFFFF;
-  --work-border:#D9D4C5;
-  --work-control:#878276;
-  --work-ink:#1A1A17;
-  --work-secondary:#5A5850;
-  --work-lime:#C9F25B;
-  --work-focus:#2B5BFF;
-  --work-highlight:#FFF3A3;
-  --work-confirmed:#14532D;
-  --work-confirmed-bg:#E3F5E1;
-  --work-unclear:#8A3B00;
-  --work-unclear-bg:#FFEBD6;
-  --work-missing:#3F3E38;
-  --work-missing-bg:#ECEAE2;
-  --work-shadow:0 1px 2px rgba(13,13,11,.06);
-  color:var(--work-ink);
-  font:1rem/1.6 var(--sans);
+#workspace {
+  --fg: #1a1a17;
+  --muted: #555349;
+  --border: #c6c2b6;
+  --paper: #f5f3eb;
+  --lime: #c9f25b;
+  background: var(--paper);
+  color: var(--fg);
+  padding: clamp(24px, 5vw, 72px) 16px;
+  font: 16px/1.55 var(--sans);
 }
-#workspace{
-  background:var(--work-page);
-  padding:32px 0 clamp(48px,7vw,96px);
-  scroll-margin-top:0;
+.flow-frame {
+  max-width: 920px;
+  margin: auto;
 }
-#workspace :is(button,a,textarea,input,summary,[tabindex]):focus-visible,
-.workspace-dialog :is(button,textarea):focus-visible{
-  outline:3px solid var(--work-focus);
-  outline-offset:2px;
+.flow-top,
+.actions,
+#demo-invite {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
 }
-html.cursor-active #workspace{cursor:auto}
-html.cursor-active #workspace :is(button,a,summary){cursor:pointer}
-html.cursor-active #workspace :is(textarea,input[type=text]){cursor:text}
-html.cursor-active #workspace input[type=checkbox]{cursor:pointer}
-#workspace .workspace-title,#workspace .workspace{max-width:76rem}
-#workspace .workspace-title{padding-top:0;margin-bottom:24px}
-#workspace .workspace-title>h2{
-  font:700 clamp(1.9rem,4vw,2.75rem)/1.15 var(--sans);
-  letter-spacing:-.045em;
-  padding:0;
-  margin-bottom:16px;
+.flow-top {
+  justify-content: space-between;
 }
-.workspace-steps{
-  display:flex;align-items:center;gap:clamp(8px,3vw,24px);
-  list-style:none;padding:0;margin:0;
+#steps {
+  list-style: none;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 0;
+  margin: 0;
 }
-.workspace-steps li{
-  display:flex;align-items:center;gap:8px;
-  min-height:44px;border-bottom:3px solid transparent;
-  color:var(--work-secondary);font-weight:600;
+#steps li {
+  display: flex;
 }
-.workspace-steps li[aria-current=step]{border-color:var(--work-lime);color:var(--work-ink)}
-.workspace-steps span{
-  display:grid;place-items:center;
-  width:24px;height:24px;border-radius:50%;
-  color:var(--work-secondary);background:var(--work-missing-bg);
-  line-height:1;
+#workspace #steps button {
+  padding: 8px 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
 }
-.workspace-steps [aria-current=step] span{color:var(--work-ink);background:var(--work-lime)}
-#workspace .workspace{
-  display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start;
-  gap:24px;background:none;border:0;
+#workspace #steps button:disabled {
+  background: none;
+  cursor: not-allowed;
 }
-#workspace .panel{
-  min-height:0;padding:32px;background:var(--work-surface);
-  border:1px solid var(--work-border);border-radius:8px;box-shadow:var(--work-shadow);
+#workspace #steps [aria-current] {
+  border-color: #86a431;
+  color: var(--fg);
+  font-weight: 700;
 }
-#workspace .panel-intro{margin:0 0 16px}
-#workspace .panel-intro h3{font:700 1.5rem/1.25 var(--sans);letter-spacing:-.035em}
-#workspace :is(.panel-intro p,.tab-help,.quote-summary p,.panel-empty,.source-text,.privacy,.finding p,.question-reason,.empty-state p){
-  color:var(--work-secondary);font-size:1rem;line-height:1.6;
+#workspace [hidden] {
+  display: none !important;
 }
-#workspace :is(h4,h5){margin:0;font:700 1.05rem/1.35 var(--sans);overflow-wrap:anywhere}
-#workspace :is(button,summary),.workspace-dialog button{
-  min-width:44px;min-height:44px;font-size:1rem;
+#workspace :is(button, summary, select, input, textarea),
+.workspace-dialog button {
+  font: inherit;
+  color: inherit;
+  min-height: 44px;
+  min-width: 44px;
 }
-#workspace .button,.workspace-dialog .button{border-radius:8px;line-height:1.25;padding:8px 12px}
-#workspace :is(.button.primary,.button.primary:hover),.workspace-dialog :is(.button.primary,.button.primary:hover){
-  color:var(--work-surface);background:var(--work-ink);
-  border:1px solid var(--work-ink);outline-color:var(--work-focus);
+#workspace :is(button, select) {
+  padding: 8px 14px;
+  background: white;
+  border: 1px solid #858276;
+  border-radius: 6px;
+  cursor: pointer;
 }
-#workspace .button.primary:hover,.workspace-dialog .button.primary:hover{
-  background:#34332E;border-color:#34332E;outline:0;
+#workspace button:hover,
+#workspace summary:hover {
+  text-decoration: underline;
 }
-#workspace .button.primary:focus-visible,.workspace-dialog .button.primary:focus-visible{
-  outline:3px solid var(--work-focus);outline-offset:2px;
+#workspace button:disabled {
+  color: #5b594f;
+  background: #eeeae1;
+  cursor: default;
 }
-#workspace .button.quiet{color:var(--work-secondary);font-weight:650}
-#workspace button:disabled{opacity:1;color:var(--work-secondary);border-color:transparent;background:var(--work-page)}
-#workspace :is(.example-buttons button,.button.secondary),.workspace-dialog .button.secondary{
-  background:var(--work-surface);border:1px solid var(--work-control);
-  color:var(--work-ink);border-radius:8px;
+#workspace .main-action,
+#workspace [data-watch] {
+  background: #1a1a17;
+  color: white;
+  border-color: #1a1a17;
 }
-#workspace :is(.example-buttons button,.button.secondary):hover,.workspace-dialog .button.secondary:hover{
-  background:var(--work-page);color:var(--work-ink);
+#workspace :focus-visible,
+.workspace-dialog :focus-visible {
+  outline: 3px solid #2453d6;
+  outline-offset: 2px;
 }
-#workspace :is(textarea,input[type=text]),.workspace-dialog textarea{
-  color:var(--work-ink);background:var(--work-surface);caret-color:var(--work-ink);
-  border:1px solid var(--work-control);border-radius:8px;
-  font:1rem/1.6 var(--sans);padding:12px;min-width:0;
+.flow-layout {
+  margin-top: 16px;
 }
-#workspace textarea::placeholder{color:var(--work-secondary)}
-#workspace #request{min-height:180px;display:block;resize:vertical;scroll-margin-top:16px}
-#workspace #request[aria-invalid=true]{border-color:var(--work-unclear)}
-#workspace .input-meta{margin:8px 0 16px;gap:8px;align-items:start}
-#workspace .input-meta [role=alert]{color:var(--work-unclear);font-size:1rem}
-#workspace .count{color:var(--work-secondary);font: .8125rem/1.6 var(--mono)}
-#workspace .examples{margin:0 0 16px;padding:0;border:0}
-#workspace .examples>p{
-  color:var(--work-secondary);font:1rem/1.6 var(--sans);
-  margin-bottom:8px;letter-spacing:normal;text-transform:none;
+.flow-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  padding: clamp(20px, 4vw, 40px);
+  min-width: 0;
 }
-#workspace .example-buttons{gap:8px}
-#workspace .example-buttons button{padding:8px 12px}
-#workspace .input-actions{gap:8px;flex-wrap:wrap}
-#workspace .source-panel{border-top:1px solid var(--work-border);margin-top:16px;padding-top:8px}
-#workspace summary{cursor:pointer;font-weight:650;padding:8px 0}
-#workspace summary::marker{color:var(--work-secondary)}
-#workspace .source-text{
-  margin:0 0 8px;padding:12px;max-height:16rem;overflow:auto;border:1px solid var(--work-border);
-  border-radius:8px;background:var(--work-page);font-family:var(--sans);color:var(--work-ink);
+.flow-card h2 {
+  font: 600 clamp(28px, 4vw, 42px) / 1.12 var(--sans);
+  letter-spacing: -0.045em;
+  margin: 0 0 8px;
 }
-#workspace .source-text mark,
-#workspace .source-text::selection,
-#workspace .source-text *::selection,
-#workspace textarea::selection{
-  background:var(--work-highlight);color:var(--work-ink);
+.flow-card > p:first-of-type {
+  color: var(--muted);
+  margin: 0 0 20px;
 }
-#workspace .privacy{
-  margin-top:16px;padding:0;gap:8px;font-family:var(--sans);
+#workspace :is(textarea, input:not([type="checkbox"]), select) {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #858276;
+  border-radius: 5px;
+  background: white;
+  line-height: 1.5;
 }
-#workspace .privacy svg{flex:none}
-#workspace .empty-state{
-  min-height:0;align-items:start;text-align:start;gap:12px;
-  padding:24px;border:1px dashed var(--work-border);border-radius:8px;background:var(--work-page);
+#workspace textarea {
+  resize: vertical;
+  overscroll-behavior: contain;
 }
-#workspace .empty-state h4{font:700 1.125rem/1.35 var(--sans);letter-spacing:normal}
-#workspace .empty-state p{max-width:none}
-#workspace .filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
-#workspace :is(.badge,.filters button){
-  display:inline-flex;align-items:center;gap:8px;
-  border:1px solid transparent;border-radius:8px;
-  min-width:0;padding:4px 8px;font:650 1rem/1.35 var(--sans);
-  text-align:start;white-space:normal;
+#workspace
+  :is(
+    details,
+    .question-group,
+    .check-item,
+    #source-panel,
+    .change-row,
+    #answered article
+  ) {
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  margin: 8px 0;
 }
-#workspace .filters button{min-width:44px;background:var(--work-page);color:var(--work-ink);padding-inline:10px}
-#workspace :is(.badge,.filters button).confirmed{color:var(--work-confirmed);background:var(--work-confirmed-bg)}
-#workspace :is(.badge,.filters button).unclear{color:var(--work-unclear);background:var(--work-unclear-bg)}
-#workspace :is(.badge,.filters button).missing{
-  color:var(--work-missing);background:var(--work-missing-bg);
-  border:1px dashed var(--work-missing);
+#workspace summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 9px 0;
 }
-#workspace .filters button[aria-pressed=true]{box-shadow:inset 0 0 0 1px currentColor;border-color:currentColor}
-#workspace .filters button:hover{text-decoration:underline;text-underline-offset:3px}
-#workspace .status-icon{font-weight:750;min-width:1ch;text-align:center}
-#workspace .stale-notice{padding:8px 12px;margin:0 0 16px;border-radius:8px;border:0;background:var(--work-unclear-bg);color:var(--work-unclear)}
-#workspace .result-tabs{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
-  margin:0 0 8px;padding:4px;border:1px solid var(--work-border);
-  border-radius:8px;background:var(--work-page);
+#workspace label {
+  display: block;
+  font-weight: 600;
+  margin: 8px 0;
 }
-#workspace .result-tabs button{
-  border:0;border-bottom:3px solid transparent;border-radius:6px;
-  min-width:0;padding:8px 4px;line-height:1.25;overflow-wrap:anywhere;
-  color:var(--work-secondary);
+#workspace h3,
+#workspace h4 {
+  font: 650 1.05rem/1.4 var(--sans);
+  margin: 8px 0;
 }
-#workspace .result-tabs button[aria-selected=true]{
-  background:var(--work-surface);color:var(--work-ink);border-bottom-color:var(--work-lime);
+#workspace :is(p, li, blockquote, pre, button, summary) {
+  overflow-wrap: anywhere;
 }
-#workspace .tab-help{margin:8px 0 16px}
-#workspace :is(.quote-summary,.view-intro,.checklist-heading){
-  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
-  gap:8px;margin:0 0 16px;
+#workspace :is(p, blockquote, pre) {
+  margin: 8px 0;
 }
-#workspace .quote-summary{padding:8px 0;border:0;border-bottom:1px solid var(--work-border);background:none}
-#workspace .quote-summary p{margin:0}
-#workspace #go-questions{text-decoration:underline;text-underline-offset:3px}
-#workspace .findings{gap:16px}
-#workspace .finding-group-title{color:var(--work-secondary)}
-#workspace .finding{
-  padding:16px 0;border:0;border-bottom:1px solid var(--work-border);
-  background:none;min-width:0;
+#workspace blockquote {
+  border-left: 3px solid #a89b51;
+  background: #fffae0;
+  padding: 8px 12px;
 }
-#workspace .finding-top{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px}
-#workspace .finding p{margin:8px 0 0}
-#workspace .finding .missing-evidence{margin-top:4px}
-#workspace .quote-block{
-  margin-top:8px;padding:0 12px;
-  border:1px solid var(--work-border);border-left:3px solid var(--work-highlight);
-  border-radius:8px;background:#FFFBDF;
+.flow-card > .actions {
+  margin-top: 16px;
 }
-#workspace .evidence{
-  color:var(--work-ink);font:1rem/1.6 var(--mono);padding:8px 0;width:100%;
-  text-decoration:none;
+.actions button {
+  flex: none;
 }
-#workspace .evidence::after{
-  content:"See in message";display:block;
-  color:var(--work-secondary);font:650 1rem/1.6 var(--sans);
-  text-decoration:underline;text-underline-offset:3px;
+#workspace :is([role="option"], .question-group li) {
+  padding: 8px 0;
 }
-#workspace .more-evidence{color:var(--work-secondary)}
-#workspace #show-findings{text-decoration:underline;text-underline-offset:3px;margin-top:8px}
-#workspace .checklist-heading{margin:16px 0 8px}
-#workspace .checklist{gap:0}
-#workspace .check-row{
-  padding:8px 0;gap:8px;background:none;
-  grid-template-columns:44px minmax(0,1fr) 1ch 44px;
-  border:0;border-bottom:1px solid var(--work-border);
+.question-group ol {
+  margin-left: 24px;
+  padding: 0;
 }
-#workspace .check-cell{width:44px;height:44px}
-#workspace .check-cell input{
-  width:44px;height:44px;border:0;background:none;display:grid;place-items:center;
+#workspace [role="option"] {
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
 }
-#workspace .check-cell input::before{
-  content:"";width:22px;height:22px;border:1px solid var(--work-control);
-  border-radius:50%;background:var(--work-surface);
+#workspace [role="option"][aria-selected="true"] {
+  background: #f4f7e8;
 }
-#workspace .check-cell input:checked::before{background:var(--work-ink);border-color:var(--work-ink)}
-#workspace .check-cell svg{color:var(--work-surface)}
-#workspace .check-row input[type=text]{border-color:transparent;padding:8px}
-#workspace .check-row input[type=text]:hover{border-color:var(--work-control)}
-#workspace .check-row:has(input:checked) input[type=text]{color:var(--work-secondary);text-decoration:none}
-#workspace .done-slash{visibility:hidden;color:var(--work-secondary);font-weight:700}
-#workspace .check-row:has(input:checked) .done-slash{visibility:visible}
-#workspace .icon-button,.workspace-dialog .icon-button{width:44px;height:44px;color:var(--work-secondary)}
-#workspace .icon-button:hover,.workspace-dialog .icon-button:hover{background:var(--work-page)}
-#workspace .question-group{margin:0 0 16px}
-#workspace .question-group h4{color:var(--work-ink);text-transform:none;letter-spacing:normal;margin-bottom:8px}
-#workspace .question-row{
-  grid-template-columns:32px minmax(0,1fr);gap:8px;padding:16px;margin:0 0 8px;
-  border:1px solid var(--work-border);border-radius:8px;background:var(--work-surface);
+#workspace .status {
+  display: inline-block;
+  font-weight: 650;
+  padding: 2px 8px;
+  margin-right: 8px;
+  border-radius: 4px;
 }
-#workspace .question-number{
-  display:grid;place-items:center;width:28px;height:28px;
-  padding:0;border-radius:50%;background:var(--work-page);
-  color:var(--work-ink);font:700 1rem/1 var(--sans);
+.Confirmed {
+  background: #e3f5e1;
+  color: #14532d;
 }
-#workspace .question-row textarea{min-height:84px}
-#workspace .question-reason{padding:0;margin-top:8px}
-#workspace :is(#copy-brief,#copy-questions){min-width:10rem}
-#toast{
-  inset:auto 16px 16px;z-index:105;width:max-content;max-width:calc(100% - 32px);
-  margin-inline:auto;padding:8px 16px;
-  border:1px solid var(--work-border);border-radius:8px;
-  background:var(--work-ink);color:var(--work-surface);
-  box-shadow:var(--work-shadow);text-align:center;
+.Unclear {
+  background: #ffebd6;
+  color: #803a00;
 }
-.workspace-dialog{
-  background:var(--work-surface);border:1px solid var(--work-border);
-  border-radius:8px;padding:24px;box-shadow:var(--work-shadow);
+.Missing {
+  background: #eceae2;
+  color: #3f3e38;
 }
-.workspace-dialog .dialog-header h2{font:700 1.5rem/1.25 var(--sans)}
-.workspace-dialog p{font:1rem/1.6 var(--sans);color:var(--work-secondary)}
-@media(max-width:780px){
-  #workspace{padding-top:24px}
-  #workspace .workspace{grid-template-columns:minmax(0,1fr)}
-  #workspace .panel{padding:24px}
+#source-text,
+#copied-text {
+  white-space: pre-wrap;
+  max-height: 16rem;
+  overflow: auto;
+  font: inherit;
+  overscroll-behavior: contain;
 }
-@media(max-width:450px){
-  #workspace .panel{padding:16px}
-  #workspace .workspace-title{margin-bottom:16px}
+#source-text mark {
+  background: #fff39a;
+  color: #1a1a17;
 }
-html.cursor-active:has(#workspace:hover) :is(.cursor-dot,.cursor-ring){display:none}
+#workspace .check-top {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+#workspace input[type="checkbox"] {
+  width: 44px;
+  height: 44px;
+  accent-color: #465d22;
+  appearance: auto;
+}
+#workspace .change-row {
+  padding: 12px;
+  background: #f8f7f1;
+}
+#workspace #feedback:empty {
+  display: none;
+}
+#workspace #feedback {
+  padding: 8px 0;
+}
+#demo-invite {
+  margin-top: 12px;
+  border-block: 1px solid var(--border);
+  padding: 8px 0;
+}
+#demo-invite span {
+  margin-right: auto;
+}
+.site-header [data-watch] {
+  background: var(--ink);
+  color: var(--bone);
+  min-height: 44px;
+}
+.skip:not(:focus) {
+  clip-path: inset(100%);
+}
+@media (max-width: 767px) {
+  #steps {
+    gap: 8px;
+    font-size: 16px;
+  }
+  #workspace .flow-card {
+    padding: 16px;
+  }
+  .header-actions {
+    gap: 4px;
+  }
+  .site-header .button {
+    font-size: 16px;
+    padding: 6px;
+  }
+  .site-header .brand {
+    min-width: 0;
+  }
+}
 
-.workspace-steps li + li::before{content:"→" / "";margin-inline-end:4px;color:var(--work-secondary)}
-#workspace .source-text mark{box-decoration-break:clone}
-#workspace .source-panel{scroll-margin-block:16px}
-#workspace .input-actions .quiet:disabled{background:none}
-#workspace .check-row input[type=text]{min-height:44px}
-
-#workspace .reply-workbench,#workspace .reply-match{
-  border:1px solid var(--work-border);border-radius:8px;padding:12px 16px;margin:8px 0 16px;
+#copy-output {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
 }
-#workspace .reply-workbench{background:var(--work-page)}
-#workspace .reply-workbench summary,#workspace .handoff-details summary{min-height:44px}
-#workspace .reply-workbench p,#workspace #handoff-status{color:var(--work-secondary);margin:4px 0 8px}
-#workspace .reply-match{background:white;margin:8px 0}
-#workspace .reply-match blockquote{margin:8px 0;padding:8px 12px;border-left:3px solid var(--work-ink);background:#FFFBDF;overflow-wrap:anywhere}
-#workspace .reply-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
-#workspace .handoff-details{grid-column:1/-1;min-width:0;padding-inline:8px}
-#workspace .handoff-field,#workspace .reply-workbench label{display:block;font-weight:650;margin:8px 0}
-#workspace .handoff-field textarea,#workspace #client-reply{display:block;width:100%;min-height:44px;margin:4px 0;padding:8px;resize:vertical}
-#workspace .reply-evidence::after{content:"See in client reply"}
-#workspace #go-reply{margin-bottom:12px}
-#workspace #manual-link{border-top:1px solid var(--work-border);padding-top:8px}
-#workspace #manual-link select{font:inherit;color:var(--work-ink);background:white;border:1px solid var(--work-control);border-radius:6px;min-height:44px;width:100%;max-width:100%;padding:6px}
-#workspace #manual-link select:focus-visible{outline:3px solid #2B5BFF;outline-offset:2px}
-#workspace #approve-link{margin-top:12px}
-#workspace .answer-origin{font-weight:650;color:var(--work-confirmed)}
+#workspace button:disabled {
+  opacity: 1;
+}
+
+#workspace .chip {
+  display: inline-block;
+  font-weight: 650;
+  padding: 2px 10px;
+  margin-right: 6px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+#counts .chip b {
+  display: inline-block;
+  min-width: 1.2ch;
+  text-align: right;
+}
+#workspace .hint {
+  color: var(--muted);
+  margin: 4px 0;
+}
+
+/* Ready to quote: one card at the top of steps 3 and 4. */
+.quote-ready {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fbfaf5;
+}
+.quote-ready ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.quote-ready li {
+  display: grid;
+  grid-template-columns: 9.5rem 9.5rem 8.5rem minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 0;
+  border-top: 1px solid #e4e0d4;
+}
+.quote-ready .ready-top {
+  display: contents;
+}
+.quote-ready .ready-top > .link-button {
+  grid-column: 5;
+  grid-row: 1;
+}
+.quote-ready li > .ready-answer,
+.quote-ready li > .ready-quote {
+  grid-column: 4;
+  grid-row: 1;
+}
+.quote-ready .tag,
+.quote-ready .chip {
+  justify-self: start;
+  white-space: nowrap;
+}
+@media (max-width: 1023px) {
+  .quote-ready li {
+    grid-template-columns: max-content max-content minmax(0, 1fr);
+  }
+  .quote-ready .ready-top > strong {
+    grid-column: 1 / 3;
+  }
+  .quote-ready li > .ready-answer,
+  .quote-ready li > .ready-quote {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  .quote-ready .ready-top > .link-button {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    white-space: nowrap;
+  }
+}
+.ready-head,
+.ready-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+summary.ready-head {
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+summary.ready-head::-webkit-details-marker {
+  display: none;
+}
+summary.ready-head > strong {
+  font-size: 1.125rem;
+}
+.ready-toggle {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ready-toggle::before {
+  content: "▸" / "";
+  display: inline-block;
+  margin-right: 6px;
+}
+.ready-fold[open] .ready-toggle::before {
+  content: "▾" / "";
+}
+/* The fold is the card's only content: no separator rule or extra gap above it. */
+#workspace :is(#ready-3, #ready-4) > .ready-fold {
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+}
+#workspace .ready-head h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+.ready-count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.ready-bar {
+  flex: 1 1 120px;
+  height: 8px;
+  border-radius: 8px;
+  background: #e4e0d4;
+  overflow: hidden;
+}
+.ready-bar i {
+  display: block;
+  height: 100%;
+  background: #86a431;
+  transition: width 0.3s ease-out;
+}
+#workspace .tag {
+  font-size: 0.875rem;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0 8px;
+}
+#workspace .ready-top .chip {
+  margin-right: 0;
+}
+#workspace .ready-quote {
+  margin: 0;
+  color: var(--muted);
+}
+.ready-answer {
+  flex-wrap: nowrap;
+}
+#workspace .ready-answer label {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+#workspace .ready-answer button {
+  flex: none;
+}
+#workspace .link-button {
+  background: none;
+  border: 0;
+  padding: 8px 4px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#workspace .copy-note {
+  margin: 16px 0 0;
+  color: var(--muted);
+}
+#workspace .copy-note .link-button {
+  font-weight: 700;
+  color: var(--fg);
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  right: auto;
+  width: max-content;
+  top: calc(var(--header-h) + 12px);
+  z-index: 60;
+  margin: 0;
+  padding: 8px 16px 8px 8px;
+  border-radius: 999px;
+  background: #0d0d0b;
+  color: #fff;
+  font: 600 16px/1.5 var(--sans);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%);
+}
+.scan {
+  position: fixed;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 50;
+}
+.scan i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 88px;
+  margin-left: -88px;
+  background: linear-gradient(90deg, transparent, rgba(201, 242, 91, 0.55), transparent);
+  opacity: 0;
+}
+@media (max-width: 480px) {
+  .site-header .nav-how {
+    display: none;
+  }
+}
+#workspace .ready-answer input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+/* Narrow phones: the logo alone is the home link, so the nav keeps its room. */
+@media (max-width: 480px) {
+  .site-header .brand {
+    flex: none;
+    min-width: 44px;
+    justify-content: center;
+  }
+  .site-header .brand span {
+    display: none;
+  }
+}
+
+/* ---- Workspace polish (light, quick, reduced-motion safe) ---- */
+#workspace { position: relative; isolation: isolate; }
+#workspace::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url("./grain.svg"); opacity: .07; }
+.toast::before { content: attr(data-icon); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--acid); color: var(--ink); font-size: 14px; flex: none; }
+
+/* Stepper: a lime fill grows to the current step. */
+#steps { position: relative; padding-bottom: 8px; }
+#steps::before, #steps::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-radius: 2px; }
+#steps::before { background: #0d0d0b14; }
+#steps::after { background: var(--lime); transform: scaleX(var(--p, .25)); transform-origin: left; transition: transform .35s cubic-bezier(.22,1,.36,1); }
+
+/* Cards slide in when their step opens. */
+.flow-card:not([hidden]) { animation: card-in .22s ease-out; }
+@keyframes card-in { from { opacity: 0; transform: translateY(8px); } }
+#flow-main { position: relative; }
+.flow-card h2 { padding-right: 112px; }
+
+/* Helper figure beside the step heading. */
+.helper { position: absolute; z-index: 2; top: clamp(12px, 2vw, 24px); right: clamp(12px, 2vw, 24px); display: flex; align-items: flex-start; gap: 0; }
+.helper .rig { height: 96px; flex: none; }
+#workspace .helper button { width: 44px; height: 44px; border: 0; background: transparent; padding: 0; font-size: 22px; color: var(--muted); }
+#workspace .helper button:hover { color: var(--fg); }
+#workspace .helper button:focus-visible { outline: 2px solid var(--focus); }
+
+/* Filters: the count chips themselves. One tap shows that group; the pressed one gets an ink ring. */
+#filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 14px; }
+#counts { display: inline-flex; flex-wrap: wrap; gap: inherit; }
+#workspace #filters .chip { margin: 0; border: 2px solid transparent; font: inherit; font-weight: 650; font-size: .9375rem; line-height: 1.2; min-height: 44px; padding: 6px 14px; display: inline-flex; align-items: center; gap: 4px; }
+#workspace #filters [role="radio"].chip { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+#workspace #filters [role="radio"].chip:hover { transform: translateY(-1px); }
+#workspace #filters [role="radio"].chip[aria-checked="true"] { border-color: var(--fg); box-shadow: 2px 2px 0 var(--fg); }
+#workspace #filters [role="radio"].chip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+#workspace #filters .chip.Confirmed { background: #e3f5e1; color: #14532d; }
+#workspace #filters .chip.Unclear { background: #ffebd6; color: #803a00; }
+#workspace #filters .chip.Missing { background: #eceae2; color: #3f3e38; }
+#workspace #filters .chip.All { background: #fff; color: var(--fg); border-color: var(--border); }
+#workspace #filters .chip.All[aria-checked="true"] { border-color: var(--fg); }
+
+/* Findings as cards: a status bar on the left, icon + label, hover lift. */
+#findings { display: grid; gap: 8px; }
+#workspace #findings [role="option"] { position: relative; border: 1px solid var(--border); border-left: 6px solid var(--bar, var(--border)); border-radius: 8px; padding: 12px 16px; background: #fff; transition: transform .15s ease-out, box-shadow .15s ease-out; }
+#workspace #findings [role="option"]:hover { transform: translateY(-2px); box-shadow: 0 6px 16px #0d0d0b14; }
+#workspace #findings [role="option"][aria-selected="true"] { background: #f7fbe9; border-color: #0d0d0b; border-left-color: var(--bar); }
+#findings [role="option"]:has(.status.Confirmed) { --bar: #3f8f3a; }
+#findings [role="option"]:has(.status.Unclear) { --bar: #e07b1a; }
+#findings [role="option"]:has(.status.Missing) { --bar: #6d6a60; }
+#workspace .status.Confirmed::before { content: "✓ "; }
+#workspace .status.Unclear::before { content: "? "; }
+#workspace .status.Missing::before { content: "! "; }
+#findings [role="option"] p { margin: 4px 0 0; color: var(--muted); }
+
+/* Evidence: the client's words in a highlighted block. */
+#source-panel { margin-top: 16px; }
+#source-text { border-left: 4px solid var(--lime); background: #fbfaf5; padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 8px 0; }
+#source-text mark { background: var(--lime); padding: 1px 2px; border-radius: 3px; box-shadow: 0 0 0 2px #c9f25b66; }
+
+/* Empty states with a small drawn figure. */
+#workspace .empty { display: flex; align-items: center; gap: 16px; padding: 16px; border: 1px dashed var(--border); border-radius: 8px; background: #fbfaf5; margin: 8px 0; }
+#workspace .empty .rig { height: 72px; flex: none; }
+#workspace .empty p { margin: 0; color: var(--muted); }
+
+/* Section dividers with a small icon. */
+#workspace .divider { display: flex; align-items: center; gap: 12px; margin: 24px 0 8px; color: var(--muted); }
+#workspace .divider::before, #workspace .divider::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
+#workspace .divider span { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: #fff; }
+
+/* Checklist: a drawn-on tick over the real checkbox. */
+#workspace .tick-box { position: relative; width: 44px; height: 44px; display: grid; place-items: center; margin: 0; cursor: pointer; }
+#workspace .tick-box::before { content: ""; grid-area: 1 / 1; width: 28px; height: 28px; border: 2px solid var(--fg); border-radius: 6px; background: #fff; box-sizing: border-box; }
+#workspace .tick-box:has(input:checked)::before { background: var(--lime); }
+#workspace .tick-box input[type="checkbox"] { appearance: none; position: absolute; inset: 0; margin: 0; width: 44px; height: 44px; border: 0; background: transparent; cursor: pointer; }
+#workspace .tick-box input[type="checkbox"]:focus-visible { outline: 3px solid var(--focus); outline-offset: -4px; border-radius: 8px; }
+.tick-box svg { grid-area: 1 / 1; width: 20px; height: 20px; pointer-events: none; }
+.tick-box path { fill: none; stroke: var(--fg); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 20; stroke-dashoffset: 20; transition: stroke-dashoffset .25s ease-out; }
+.tick-box input:checked ~ svg path { stroke-dashoffset: 0; }
+
+/* Copy buttons morph to "Copied ✓". */
+#workspace button.is-copied { background: var(--lime); color: var(--fg); border-color: var(--fg); }
+
+@media (prefers-reduced-motion: reduce) {
+  #workspace *, #workspace::before, #steps::after { animation: none !important; transition: none !important; }
+}
+/* The helper sits in the card corner: keep it clear of the first field on tablets. */
+@media (max-width: 1100px) { .helper .rig { height: 80px; } }
+@media (max-width: 480px) {
+  .flow-card h2 { padding-right: 64px; }
+  .helper .rig { height: 60px; }
+  .helper { flex-direction: column-reverse; align-items: center; }
+}
+
+/* Narrow phones: label on its own line, then the pills, which wrap whole rather than mid-pill. */
+@media (max-width: 600px) {
+  .quote-ready li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .quote-ready .ready-top > strong,
+  .quote-ready li > .ready-answer,
+  .quote-ready li > .ready-quote { flex: 0 0 100%; }
+}
+/* One-tap return to the furthest step, and the step 4 recap. */
+#workspace .resume {
+  margin-left: auto;
+  font-weight: 600;
+}
+/* Step 5: the final review, everything editable in one place. */
+#workspace .final {
+  margin-top: 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+}
+#workspace .final.is-ready { border-color: var(--ink); box-shadow: 4px 4px 0 var(--acid); }
+#workspace .final > .final-head {
+  margin: 0;
+  font-size: 1rem;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 8px 14px;
+  font-weight: 700;
+}
+#workspace .final.is-ready > .final-head::after {
+  content: "✓";
+  margin-left: 8px;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--acid);
+  font-size: .8rem;
+}
+#workspace .final > :not(.final-head) { margin-inline: 14px; }
+#workspace .final > .actions { margin-bottom: 14px; }
+#workspace .final-status { margin: 0 0 12px; color: var(--text-soft); }
+#workspace .final-part { border-top: 1px solid var(--border); padding: 12px 0; }
+#workspace .final-part h3 { margin: 0 0 8px; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; font-family: var(--mono); }
+#workspace .final-part blockquote { margin: 0 0 8px; padding: 8px 12px; border-left: 3px solid var(--acid); background: #f8f7f1; overflow-wrap: anywhere; }
+#workspace #final-answers, #workspace #final-checklist { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+#workspace #final-answers li { display: grid; gap: 2px; padding: 8px 10px; border-radius: 8px; background: #f8f7f1; overflow-wrap: anywhere; }
+#workspace #final-answers li.is-answered { background: #eef8d6; }
+#workspace #final-answers li.is-open span { color: #8a3b12; font-weight: 600; }
+#workspace #final-answers q { color: var(--text-soft); font-style: italic; }
+#workspace .final-item { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+#workspace .final-item .is-done { text-decoration: line-through; color: var(--text-soft); }
+#workspace #final-checklist small { display: block; margin-left: 54px; color: var(--text-soft); overflow-wrap: anywhere; }
+#workspace #final-draft, #workspace #final-request-text { width: 100%; }
+#workspace .empty.is-done { flex-wrap: wrap; border-style: solid; border-color: var(--ink); background: #f3f9e4; }
+#workspace .empty.is-done p { flex: 1 1 14rem; color: var(--ink); font-weight: 600; }
+#workspace .from-reply { display: block; margin-top: 4px; font: 600 .75rem/1.2 var(--mono); color: #3d5a0c; }
+/* The end: shown once "Review everything" finds nothing left to do. */
+#workspace .final-done { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; padding: 18px; border: 1.5px solid var(--ink); border-radius: 12px; background: #f3f9e4; outline: none; }
+#workspace .final-done[hidden] { display: none; }
+#workspace .final-done:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+#workspace .final-done .rig { height: 110px; flex: none; }
+#workspace .done-text { display: grid; gap: 8px; min-width: 0; }
+#workspace .done-stamp { justify-self: start; padding: 4px 10px; border: 2px solid #3d5a0c; border-radius: 4px; color: #3d5a0c; font: 700 .78rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; transform: rotate(-2deg); }
+#workspace .final-done blockquote { margin: 0; padding: 0; border: 0; background: none; font: 400 clamp(1.3rem, 2.4vw, 1.7rem)/1.2 var(--serif); color: var(--ink); }
+#workspace .final-done blockquote::before { content: "“"; }
+#workspace .final-done blockquote::after { content: "”"; }
+#workspace .done-facts { margin: 0; color: var(--text-soft); font-size: .9rem; }
+@media (max-width: 520px) { #workspace .final-done { flex-direction: column; align-items: flex-start; } #workspace .final-done .rig { height: 84px; } }
+
+/* Field checks: a message right under the block that was filled wrongly.
+   #9e2f19 on the paper and on white is above 6:1. */
+#request-error:not(:empty),
+#workspace .field-msg {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 6px 0 10px;
+  color: #9e2f19;
+  font: 500 15px/1.4 var(--sans, system-ui);
+}
+#request-error:not(:empty)::before,
+#workspace .field-msg::before {
+  content: "!";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: #9e2f19;
+  color: #fff;
+  font: 700 12px/1 var(--sans, system-ui);
+}
+#workspace :is(input, textarea)[aria-invalid="true"] {
+  border-color: #9e2f19;
+  box-shadow: 0 0 0 1px #9e2f19;
+}
+/* In Ready to quote the message sits under the answer box it is about. */
+.quote-ready li > .field-msg {
+  grid-column: 4 / -1;
+  grid-row: 2;
+  margin: 0 0 4px;
+}
+@media (max-width: 1023px) {
+  .quote-ready li > .field-msg { grid-column: 1 / -1; grid-row: 4; }
+}
+@media (max-width: 600px) {
+  .quote-ready li > .field-msg { flex: 0 0 100%; }
+}
+
+/* Step 5 at a glance: real counts, then what is left before the quote. */
+#workspace .sendoff { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; margin: 4px 0 8px; }
+#workspace .sum-stats { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#workspace .sum-stats > div { padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: #fff; display: flex; flex-direction: column-reverse; gap: 2px; }
+#workspace .sum-stats > div.is-done { background: #eef8d6; border-color: #b9d98a; }
+#workspace .sum-stats > div.is-open { background: #fff4ec; border-color: #f0c3a4; }
+#workspace .sum-stats dt { font-size: .85rem; color: var(--text-soft); }
+#workspace .sum-stats dd { margin: 0; font: 400 1.9rem/1 var(--serif); color: var(--ink); }
+#workspace .sum-stats dd small { font: 600 .85rem var(--sans, inherit); color: var(--text-soft); }
+#workspace .sum-next h3 { margin: 0 0 8px; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; font-family: var(--mono); }
+#workspace .sum-next ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+#workspace .sum-next li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; line-height: 1.35; }
+#workspace .sum-next li::before { content: ""; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; border: 1.5px solid var(--ink); box-sizing: border-box; }
+#workspace .sum-next li.is-done { color: var(--text-soft); }
+#workspace .sum-next li.is-done::before { content: "✓"; display: grid; place-items: center; font-size: .7rem; font-weight: 700; color: var(--ink); background: var(--acid); }
+@media (max-width: 720px) { #workspace .sendoff { grid-template-columns: 1fr; } }
+
+/* ---------- "Ready to quote" card after the final review ---------- */
+.ready-dialog { width: min(32rem, calc(100% - 2rem)); padding: 28px; border: 2px solid var(--ink, #0d0d0b); border-radius: 12px; background: #fff; color: #1a1a17; box-shadow: 0 24px 60px rgba(13, 13, 11, 0.35); }
+.ready-dialog[open] { animation: ready-in 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+.ready-dialog h2 { margin: 10px 0 6px; font: 600 clamp(1.8rem, 5vw, 2.2rem)/1.1 var(--sans); letter-spacing: -0.04em; color: #1a1a17; }
+.ready-dialog p { color: #2e2b25; }
+.ready-stamp { display: inline-block; margin: 0; padding: 4px 12px; border: 3px solid #b3261e; color: #b3261e !important; font: 700 1.1rem/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; transform: rotate(-4deg); }
+.ready-dialog[open] .ready-stamp { animation: ready-stamp 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) 0.2s backwards; }
+.ready-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 6px; padding: 0; list-style: none; }
+.ready-stats li { display: flex; flex-direction: column; padding: 12px 14px; border-radius: 10px; background: #f3f6e6; }
+.ready-stats b { font: 700 2rem/1.1 var(--sans); font-variant-numeric: tabular-nums; color: #1a1a17; }
+.ready-stats span { font-size: 0.95rem; color: #2e2b25; }
+.ready-dialog .dialog-actions { flex-wrap: wrap; margin-top: 10px; }
+.ready-dialog .dialog-actions .button { margin-top: 0.5rem; }
+@keyframes ready-in { from { opacity: 0; transform: translateY(12px) scale(0.97); } }
+@keyframes ready-stamp { from { opacity: 0; transform: rotate(-4deg) scale(1.8); } }
+@media (max-width: 420px) { .ready-stats { grid-template-columns: 1fr; } .ready-stats li { flex-direction: row; align-items: baseline; gap: 10px; } }
+@media (prefers-reduced-motion: reduce) { .ready-dialog[open], .ready-dialog[open] .ready-stamp { animation: none; } }
+.lite .ready-dialog[open], .lite .ready-dialog[open] .ready-stamp { animation: none; }
+/* The toast sits at the bottom of the screen, so it never covers the step
+   heading that go() scrolls to just below the header. During the demo it sits
+   above the player. */
+.toast { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+body.demo-on .toast { bottom: var(--demo-pad, 96px); }
+/* Phones: the five steps fit on one line. */
+@media (max-width: 520px) {
+  #steps { gap: 4px 6px; }
+  #workspace #steps button { font-size: 0.8125rem; padding: 8px 0; letter-spacing: -0.01em; }
+}
+/* The line under each step heading keeps clear of the helper in the corner too. */
+.flow-card h2 + p { padding-right: 112px; }
+@media (max-width: 480px) { .flow-card h2 + p { padding-right: 64px; } }
+@media (max-width: 480px) { #workspace .sendoff { margin-top: 22px; } }
+#workspace #filters .chip, #workspace #filters .chip:hover { text-decoration: none; }
+@media (max-width: 480px) {
+  #filters { gap: 6px; }
+  #workspace #filters .chip { font-size: .8125rem; padding: 6px 9px; min-width: 44px; justify-content: center; }
+}

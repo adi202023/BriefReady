@@ -1,91 +1,90 @@
 # BriefReady
 
-**Turn a rough website request into a brief you can quote from.**
+BriefReady helps freelancers turn a rough website request into an editable brief, a checklist, and questions to send the client. Each suggested answer carries the client's original wording. Team NovaRise · Aditya S Sheregar · CodeAstra India 2026.
 
-BriefReady helps freelancers and small web studios review an English-language client request before estimating the job. It separates confirmed requirements from unclear wording and missing decisions, links findings to the original message, and prepares an editable brief, deliverables checklist, and questions for the client.
+## Quick start (clone and run)
 
-**Team NovaRise · CodeAstra India 2026 finalist · Aditya S Sheregar (solo team leader)**
-
-[Live demo](https://briefready-novarise.vercel.app/) · [Open the workspace](https://briefready-novarise.vercel.app/#workspace)
-
-## Try the final-round workflow
-
-[Open the reviewed booking and checkout example](https://briefready-novarise.vercel.app/?demo=final#workspace). The original request includes a contact form, bookings and checkout, and says “Aim for next Friday.”
-
-1. Select **Review a client reply**. Paste `Send form enquiries to hello@studio.com. Use Stripe at checkout.` and select **Find matching answers**.
-2. Approve the **Form submission destination** answer only. The payment suggestion stays available for separate approval. The launch date stays unclear. In **Review**, use **Show all findings** and select the inbox quote to see the preserved reply in context.
-3. Open **Draft & checklist**. Under **Contact form**, expand **Add owner and acceptance check**. Set the owner to “Aditya” and the check to “Send a test enquiry and confirm it arrives at hello@studio.com.” **Copy brief** includes these exact edits.
-4. Open **Client questions** and show the remaining questions. Booking availability, booking confirmation, payment method and test-order outcome appear when missing for an included feature. Approve the Stripe answer and the payment question closes. The other open decisions remain.
-
-For unusual wording, **Link an answer yourself** lets the reviewer choose one supported open decision and one quoted clause before approving. **Undo approval** restores the preceding review. The original source stays accessible throughout.
-
-## Try the original review in four clicks
-
-From the landing page, select **Try a sample request** → **Review request** → **Draft & checklist** → **Copy brief**. To use your own request, open the workspace, paste the client's message, and select **Review request**.
-
-| Workspace tab | What you can do |
-| --- | --- |
-| **Review** | Filter findings by Confirmed, Unclear, or Missing. Select an evidence quote to highlight the matching text in the original request. |
-| **Draft & checklist** | Edit the brief, add or remove deliverables, mark items complete, and copy the brief with checklist status included. |
-| **Client questions** | Edit and copy questions grouped by what to ask before quoting and before kickoff. |
-
-The studio sample confirms Home and Contact pages and a contact form, flags “next Friday” as unclear, and asks where form submissions should go before quoting. Three more examples cover conflicting launch dates, a fully specified store, and a booking-and-checkout project with unanswered implementation questions.
-
-## Tech stack
-
-| Layer | Technology | Role |
-| --- | --- | --- |
-| Frontend | HTML, CSS, inline SVG, vanilla JavaScript ES modules | Responsive workspace, evidence highlighting, and scroll-driven illustrations |
-| Review engine | Plain JavaScript, regular expressions, and explicit ranking rules | Recognizes project details and classifies findings in the browser |
-| Motion | GSAP and ScrollTrigger 3.12.5, Lenis 1.1.20 | Optional landing-page animation and smooth scrolling |
-| Browser APIs | DOM, Clipboard API, and sessionStorage | Editing, copy actions, and same-tab refresh recovery |
-| Typography | Instrument Serif, Space Grotesk, and JetBrains Mono | Self-hosted WOFF2 fonts with notices in [`dist/fonts`](dist/fonts) |
-| Verification | Node.js test runner, Playwright 1.62.1, and Lighthouse 13.7.0 | Engine tests, Chromium workflow checks, and desktop/mobile audits |
-| Hosting | GitHub and Vercel | Version control and automatic production deployment from `main` |
-
-The client message and replies are processed on the device. The app needs no framework, server runtime, database, account, or API key. The npm packages are for verification. The workspace remains usable when the optional animation scripts are unavailable and supports reduced-motion preferences.
-
-## How the review works
-
-1. **Read the request.** The engine splits the text into clauses and keeps their character offsets so a finding can highlight the exact passage.
-2. **Classify the findings.** Rules check details such as page lists, feature scope, delivery dates, content ownership, and sign-off. Explicit requirements and exclusions can be Confirmed. Tentative or conflicting statements become Unclear. Decisions the request leaves open become Missing.
-3. **Prepare the handoff.** Confirmed in-scope deliverables populate the checklist. Open questions are deduplicated and ranked, with quote-impacting decisions separated from kickoff questions. The user can review and edit the output before copying it.
-
-The engine accepts up to 10,000 characters. The app analyzes the request locally in the browser. When session storage is available, reloading the same tab can restore the workspace. If clipboard access is denied, BriefReady shows the text in a dialog for manual copying.
-
-## Run locally
-
-With Python 3 installed, run:
+You need Git and Python 3. Node.js 22.19 or newer is needed only to run the tests. The app has no build step, no account, no database and no API key.
 
 ```sh
 git clone https://github.com/adi202023/BriefReady.git
 cd BriefReady
-python3 -m http.server 8000 --directory dist
+python3 -m http.server 8847 --bind 127.0.0.1 --directory dist
 ```
 
-Open [http://localhost:8000](http://localhost:8000/). The files in `dist/` are served directly.
+Then open http://localhost:8847/#workspace. Live version: https://briefready-novarise.vercel.app/ · worked example: https://briefready-novarise.vercel.app/?demo=final#workspace
 
-## Project structure
+## Open the local workspace
 
-| Path | Responsibility |
-| --- | --- |
-| [`dist/index.html`](dist/index.html), [`dist/styles.css`](dist/styles.css) and [`dist/workspace.css`](dist/workspace.css) | Page structure and responsive workspace styles |
-| [`dist/engine.mjs`](dist/engine.mjs) | Rule-based analysis, evidence offsets, question ordering, and output formatting |
-| [`dist/decisions.mjs`](dist/decisions.mjs) and [`dist/replies.mjs`](dist/replies.mjs) | Feature-specific decision rules, evidence-backed reply proposals, approval, and draft merging |
-| [`dist/app.mjs`](dist/app.mjs) | Workspace interactions, editing, undo, clipboard, and refresh recovery |
-| [`dist/src/`](dist/src) and [`dist/story.css`](dist/story.css) | Illustration poses, landing-page motion, and fallbacks |
-| [`test/engine.test.mjs`](test/engine.test.mjs) and [`test/e2e/`](test/e2e) | Engine and browser regression tests |
-| [`vercel.json`](vercel.json) | Static production deployment configuration |
-
-## Run verification
-
-Run the original 22 engine checks and the finalist regressions with Node.js. These tests do not require an npm install.
+Serve the static files from the checkout using Python 3. Any free port works; 8847 is only an example.
 
 ```sh
-npm test
+python3 -m http.server 8847 --bind 127.0.0.1 --directory dist
 ```
 
-For the full suite, use Node.js 22.19 or newer and run:
+[Open the workspace](http://localhost:8847/#workspace). The worked example for judges, `?demo=final#workspace`, opens the workspace with the booking-and-checkout example already reviewed. First-time visitors see **New here? Watch a 1-minute demo**. **Watch demo** (in the header or above the workspace) plays a narrated, 9-chapter tour by itself, under a minute at 1× (about 25 seconds at 2×). It drives the real workspace: typing, reviewing, editing the brief, matching a client reply and copying the results.
+
+- **Controls:** pause/play, previous and next chapter, a seekable chapter bar, speed (1×, 1.5×, 2×), restart and **Exit demo**.
+- **Keys:** Space pauses, the arrow keys change chapter, Escape exits.
+- **Your work is safe:** clicking, typing or scrolling in the workspace pauses the demo and offers **Resume** or **Exit**. Exiting restores your own work exactly as you left it.
+- **Reduced motion:** the cursor, glides and per-letter typing are skipped. Chapters still play on timers.
+
+To record the demo as a video (1440×900, saved to `demo/briefready-demo.webm` with a poster image), run `npm run demo:video`.
+
+## The landing page
+
+The landing page is one walk. A small figure walks down a dashed trail as you scroll, and the trail is drawn in behind him. He stops at four cards (Paste, Review, Brief, Ask then match), each with its own pose, and walks back when you scroll up. Each card shows the real output of the rules on the sample request: the message with its vague phrases marked, the actual counts, the checklist it produces, and the first question with the reply that answers it. Between the stops, a note explains what that stage gives you and a tally shows the sample's own numbers. Below the walk, a black SCOPE · DATES · CONTENT · SIGN-OFF · QUESTIONS band leads into the workspace. At the end he points to the workspace door, and the workspace starts right below. The page scrolls normally, with no pinning or scroll snapping. Phones, reduced motion and slower devices get a simpler zigzag with pose changes. A device counts as slower when it has four cores or fewer, or when one frame in ten takes longer than 40 ms. Change the pacing with `STOP_SPACING_VH` and `WALK_SPEED_PX` at the top of `dist/src/motion.js`.
+
+## Use your own request
+
+1. **Paste.** Enter the client message or pick one of the four examples, then select **Review request**.
+2. **Review.** Inspect unclear wording first, tap a coloured count chip (confirmed, unclear, missing) to show only that group (tap it again for all), or select a finding to see its exact source highlighted.
+3. **Brief.** Edit the draft and expand the checklist. **Add details** records who is responsible and how to check the work. **Copy brief** includes the checklist and its details.
+4. **Questions & reply.** Copy the ranked questions. When the client responds, open **Client replied? Paste it here**, paste their words and select **Match reply to questions**. Accept or skip each proposed change separately. The copied record includes the exact evidence for accepted answers. **See final summary** moves on to step 5.
+5. **Summary.** Step 5 has the whole result in one place. At the top, four tiles give the real counts (details confirmed, client answers, questions answered out of all asked, checklist done) and **Before you quote** lists what is left: open questions, unconfirmed details, checklist items not yet ticked off (it updates as you tick them below), and the sign-off. Below it is the final review: the request (which you can change right there), every answer with the client's words, the brief (editable) and the checklist (tick items off). When every question is answered, **See final summary** in step 4 becomes the main button and the review says **ready to send**. **Review everything** rereads the request if you changed it (keeping your work) and, when nothing is left open, shows **All done · reviewed** with a closing message, then opens a **Ready to quote** card with the real counts (findings, checklist items, client answers) and buttons to copy the final brief or the client email. Esc or Close returns you to the summary. The card counts up only when motion is allowed and skips the animation in lite mode. **Copy final brief** copies the brief, the checklist and the answers together; **Copy client email** copies a ready-to-send email with the scope, the client's answers and either the open questions or a request to confirm; **Download .md** saves the final brief as `briefready-final-brief.md`. Step 2 then shows "All N details are confirmed" with a link to this summary instead of an empty filter.
+
+Going back never loses work: Review on an unchanged request returns with everything in place, a changed request keeps your answers and edits (with Undo), and **Continue to step N** returns you to the furthest step in one tap.
+
+For example, reviewing a request for a contact form and then matching “Send enquiries to hello@studio.com. We'll take card payments. Launch date, will confirm later.” produces an inbox suggestion, a separate payment suggestion and an open date. Accepting the inbox updates that answer alone. Undo is available after approval.
+
+## Complete feature list
+
+- **Paste and review:** paste a client message (up to 10,000 characters) or pick one of four examples. Every requirement is classified as confirmed, unclear or missing. Vague wording ("soon", "modern", "maybe") is marked and excluded scope ("no payments") is respected.
+- **Evidence:** every finding links to the client's exact words, highlighted in the original message. One-tap count chips filter by group.
+- **Brief and checklist:** an editable draft brief and a deliverables checklist. Each item takes an owner and an acceptance check ("how will we know it's done?"). Placeholder or junk text is flagged and never counted as done.
+- **Feature-aware questions:** ranked client questions. Confirmed booking scope asks about availability and confirmations, confirmed checkout asks about payment and a test order, and excluded features ask nothing.
+- **Reply matching:** paste the client's reply and each answer is proposed against an open question with the exact quote. You accept or skip each one separately. Unrelated questions stay open, and wording the rules miss can be linked manually.
+- **Summary (step 5):** real counts, a live "Before you quote" list, a final review of every answer, the brief and the checklist, and **Review everything** with a **Ready to quote** card.
+- **Export:** copy the final brief, copy a ready-to-send client email, or download `briefready-final-brief.md`. A manual copy dialog is shown when the browser blocks the clipboard.
+- **Work is never lost:** undo, same-tab refresh recovery, and going back keeps edits and answers. Repeating an action, such as Review again or pasting a reply twice, creates no duplicates.
+- **Guided demo:** a narrated 9-chapter tour driving the real workspace, with pause, seek, speed, keyboard controls and exit that restores your own work.
+- **Accessible everywhere:** keyboard path, screen-reader labels, AA contrast, reduced motion, lite mode for slower devices, and layouts checked from 320 px to 1700 px.
+- **Private by design:** all processing runs in the browser with deterministic rules. Nothing is sent to a server.
+
+## Improvements completed after Round 2
+
+The three improvements named in Round 2, each with an automated acceptance test in `test/acceptance.test.mjs`:
+
+1. **Reconcile a client reply.** A reply naming the form inbox resolves that question only after approval, and the launch-date question stays open.
+2. **Record ownership and acceptance.** The contact form carries an owner and the check "A test enquiry reaches the agreed inbox", and both appear in the copied brief.
+3. **Booking and checkout checks.** Confirmed bookings without availability rules prompt a follow-up, and excluded bookings prompt none.
+
+Also completed after Round 2: manual evidence linking, the four-step workspace with a fifth summary step, the guided demo, Review everything and the Ready to quote card, the copy-as-email and Markdown download, field validation on every input, a "Before you quote" list, one-tap filters, a full layout sweep at six widths, and a control audit to make sure no button is ever dead. See [CHANGELOG.md](CHANGELOG.md) for each change.
+
+Not done: the five-person usability comparison promised in Round 2. As a solo team there was no time to recruit and run matched sessions inside the event window. It is the first item on the roadmap.
+
+## Implementation
+
+HTML, CSS, inline SVG and native JavaScript modules run directly in the browser, with no libraries and no network calls. `dist/src/motion.js` drives the landing walk. It moves the figure along the SVG path with `getPointAtLength` and only animates transform and opacity.
+
+- `dist/engine.mjs` classifies and ranks requirements in English website requests.
+- `dist/src/reconcile.js` compares reply clauses with decisions, retaining exact character offsets. Ambiguous competing inboxes and vague dates remain open. `dist/replies.mjs` checks and applies individual approvals.
+- `dist/app.mjs` manages edits, clipboard output, undo and same-tab session recovery. `dist/src/demo/` holds the automatic demo: `engine.js` (a deterministic, seekable timeline that recovers from a failed step by setting that chapter's result through the app), `script.js` (the 9 chapters), `ui.js` (player, spotlight, cursor and finish card) and `narrator.js`.
+- Request and reply processing stays on the device. Each input supports up to 10,000 characters. A manually selectable copy dialog is available when the browser prevents automatic copying.
+
+## Run the checks
+
+Run the rule and matching tests with `npm test`. `test/acceptance.test.mjs` holds one test for each judge acceptance case promised in Round 2 and each Round 3 acceptance check. For browser checks, use Node.js 22.19 or newer, then run the following from the project root.
 
 ```sh
 npm ci
@@ -93,19 +92,32 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The suite starts a local server and checks review output, evidence links, clipboard behavior, keyboard navigation, viewport changes, and motion fallbacks. It also runs Lighthouse audits on desktop and mobile. Set `CHROME_PATH` to a local Chrome or Chromium executable when needed. Keep the machine idle for timing checks.
+The browser suite starts its own local server. It checks typed replies, every demo chapter's real result, pausing on user input, seeking, recovery from a broken step, reduced motion, low-power (lite) mode, viewport density, keyboard controls, axe accessibility, frame timing under 4× CPU throttling and Lighthouse. The landing walk, every control and the layout at six widths are checked by `npx playwright test test/e2e/audit.spec.js --reporter=line --workers=1`. Run one group with `BR_GROUP` (`functional`, `finalist`, `walkthrough`, `demo`, `experience` or `lighthouse`). Set `CHROME_PATH` to use an existing Chromium executable. To save one screenshot at each workspace step on desktop and mobile, run:
 
-## Implementation and testing notes
+```sh
+BR_GROUP=walkthrough BR_SCREENSHOTS="$PWD/screenshots" npm run test:e2e
+BR_GROUP=demo BR_SCREENSHOTS="$PWD/screenshots" npm run test:e2e   # four demo chapters at 1440 and 390
+```
 
-- **Evidence and approval.** Each finding has a stable decision key. Original and reply quotes store start and end offsets. Applying a proposal rechecks the current decision, records the reply, updates the findings and question queue, and merges changes into the editable handoff. Approval is per decision. A custom draft, surviving question edits and checklist edits carry forward.
-- **Feature-specific scope.** Four dependent decisions cover booking availability, booking confirmation, checkout payment handling and observable test-order success. Confirmed inclusion activates them. Exclusions and existing answers suppress the corresponding questions. Approving previously tentative feature scope can open new decisions.
-- **Delivery responsibility.** Each checklist row holds a completion flag, owner and acceptance check. The interface flags missing fields. Once either field is populated, copied text shows both and marks the missing counterpart. Clipboard-denied browsers get a selectable manual copy dialog.
-- **Coverage.** The suites exercise ambiguity, conflicting dates, exact offsets, partial approval, unrelated replies, duplicate approval, manual evidence links, copied handoffs, undo, same-tab reload, four screen widths and motion fallbacks. Run just the finalist browser cases with `BR_GROUP=finalist npm run test:e2e` after installing the development dependencies.
-- **Practical limits.** Inputs are English website requests and replies of up to 10,000 characters each. The rules recognise common wording. A freelancer decides whether an unfamiliar response actually answers a question. A fresh tab starts a new workspace. Copy the handoff to keep it beyond the browser session.
-- **Team contribution.** Aditya S Sheregar is NovaRise's sole participant, responsible for product decisions, the implementation, verification, deployment and submission materials. Development and reporting used AI-assisted tools. The deployed review engine uses deterministic browser-local rules.
+## Testing summary
 
-## Deployment
+- **Unit and acceptance (`npm test`):** 79 Node tests cover the rules engine, reply matching, field validation, demo timeline, real-data checks and every Round 2 and Round 3 acceptance case.
+- **Browser suite (`npm run test:e2e`):** 65 checks at desktop and mobile widths: typed replies, editing, copy and clipboard denial, undo, refresh, empty, sparse and long input, keyboard use, reduced motion, lite mode, axe accessibility, frame timing under 4× CPU throttling, and Lighthouse (100/100/100 for performance, accessibility and best practices on mobile and desktop, CLS 0).
+- **Audit (`audit.spec.js`):** 10 tests that exercise 94 controls and 459 reachability checks across six screen widths.
+- **Promises (`promises.spec.js`):** the product promises made in this README, checked in Chromium, Firefox and WebKit.
 
-Vercel serves `dist/` directly. [`vercel.json`](vercel.json) configures the deployment to skip installation and compilation. Pushes to GitHub's `main` branch deploy to [briefready-novarise.vercel.app](https://briefready-novarise.vercel.app/).
+## Roadmap
 
-See the [changelog](CHANGELOG.md) for release notes.
+- **Next (after the event):** run the five-person usability comparison against manual drafting (time to a shareable brief, decisions covered, unsupported commitments). Then save projects locally across sessions and export to PDF.
+- **Soon:** an optional AI-assisted analysis behind a small server that keeps the API key private. It would be off by default, with the same evidence-and-approval flow, so nothing enters the brief without the client's words and your approval.
+- **Later:** project types beyond websites (apps, branding), languages beyond English, shareable client links where the client answers questions directly, and quote templates built from the checklist.
+
+## Known limits
+
+The rules are tuned for English website requests. Each input is limited to 10,000 characters. Work is kept in the current browser tab only. An unusual answer may need a manual link or a follow-up question.
+
+[Change history](CHANGELOG.md) · [Submission checklist](SUBMISSION.md)
+
+## Credits
+
+- Character illustration: Freepik. The landing walker, the workspace helper and the demo narrator are cut from one stock image (`dist/assets/character/source.avif`) into layers by `tools/character/`.

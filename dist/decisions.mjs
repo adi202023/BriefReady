@@ -30,6 +30,8 @@ const rules = [
   },
 ];
 
+// What a typed answer to each decision should contain (used by the field checks).
+export const ANSWER_PATTERNS = Object.fromEntries(rules.map(r => [r.key, r.answer]));
 export const isTentative = text => /\?|\b(?:maybe|might|could|possibly|perhaps|tentative|probably|instead of|tbd|tbc|not sure|unsure|undecided|either|or|later|unknown|don't know)\b/i.test(text);
 const negative = /\b(?:no|not|never|without|exclude|skip|avoid|don['’]t|won['’]t)\b/i;
 const specificContext = {

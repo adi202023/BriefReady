@@ -1,0 +1,366 @@
+/* Landing: one walking journey on a normal vertical scroll.
+   The trail, props, stops and walker are positioned by src/motion.js from
+   the real layout. Without JavaScript the stops read as a simple list. */
+.story-defs{position:absolute;width:0;height:0;overflow:hidden}
+.site-footer :is(p:not(.footer-word),button){font-size:1rem}
+
+.walk{
+  --stop-spacing:80svh;--walk-end:50svh;--fig-h:clamp(150px,23vh,210px);
+  position:relative;overflow:clip;background:var(--bone);
+}
+.walk-hero{
+  position:relative;z-index:2;min-height:calc(100svh - var(--header-h));
+  display:flex;flex-direction:column;justify-content:center;gap:24px;padding-block:48px 96px;
+}
+.walk-hero>*{max-width:min(40rem,54%);margin:0}
+.walk-hero h1{font:400 clamp(3rem,6.6vw,6.4rem)/.95 var(--serif);letter-spacing:-.035em}
+.walk-hero h1 em{display:block}
+.walk-sub{font-size:clamp(1.05rem,1.5vw,1.3rem);line-height:1.45;color:var(--text-soft)}
+.walk-cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
+.walk-cta .button{min-height:48px;padding-inline:20px;font-size:1rem}
+.text-link{
+  min-height:44px;padding:0 4px;border:0;background:none;color:var(--ink);font:600 1rem/1.2 var(--sans);
+  text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.3em;text-decoration-color:var(--acid);
+}
+.text-link:hover{text-decoration-color:var(--ink)}
+.scroll-cue{
+  position:absolute;left:0;bottom:0;font:500 1rem/1 var(--mono);color:var(--text-soft);
+  display:flex;gap:8px;align-items:center;transition:opacity .4s ease-out;
+}
+.scroll-cue span{display:inline-block;animation:cue 1.6s ease-in-out infinite}
+@keyframes cue{50%{transform:translateY(6px)}}
+.walk.cue-off .scroll-cue{opacity:0}
+
+.walk-track{display:none}
+.walk-world{position:absolute;inset:0;pointer-events:none;z-index:1;display:none}
+.walk.is-live .walk-track{display:block;height:calc(4 * var(--stop-spacing) + var(--walk-end))}
+.walk.is-live .walk-world{display:block}
+.trail{position:absolute;top:0;left:0;overflow:visible}
+.trail-ghost{stroke:#0d0d0b;stroke-opacity:.18;stroke-width:3;stroke-dasharray:1 11;stroke-linecap:round}
+.trail-ink{stroke:#0d0d0b;stroke-width:3.5;stroke-dasharray:16 9 7 9;stroke-linecap:round;stroke-linejoin:round}
+
+.walk-props>*{position:absolute;top:0;left:0;display:block}
+.walk-props svg{display:block;width:100%;height:auto;overflow:visible}
+.prop-sign span{
+  position:absolute;left:6px;top:20px;width:64px;text-align:center;white-space:nowrap;font:600 13px/1 var(--mono);color:var(--ink);
+}
+
+.walker{position:absolute;top:0;left:0;height:var(--fig-h);aspect-ratio:.62;will-change:transform}
+.walk.is-live .walker:not(.is-ready){visibility:hidden}
+.walker .rig{margin:0 auto;transition:transform .18s ease-out}
+.walker.face-left .rig{transform:scaleX(-1)}
+
+/* Character rig: stacked image layers. src/rig.js sets the joint angles as
+   custom properties; 1 --u is one pixel of the 408px-tall source figure. */
+:root{--u:calc(100cqh / 408)}
+.rig{position:relative;height:100%;container-type:size;pointer-events:none}
+.rig :is(.rig-body,.rig-upper,.part,.rig-glow,.rig-shadow,.hand,.held,[data-anchor]){position:absolute}
+.rig-body,.rig-upper{inset:0}
+.rig-body{transform-origin:50% 100%;transform:translateY(calc(var(--bob,0) * 1px)) rotate(calc(var(--sway,0) * 1deg))}
+.rig-upper{transform-origin:50% 65.6%}
+.part{display:block}
+.limb,.limb>picture,.limb img{display:block;width:100%;height:100%}
+.limb{position:relative;transform-origin:inherit}
+.part-legL{transform:rotate(calc(var(--legL,0) * 1deg))}
+.part-legR{transform:rotate(calc(var(--legR,0) * 1deg))}
+.part-armL{transform:rotate(calc(var(--armL,0) * 1deg))}
+.part-armR{transform:rotate(calc(var(--armR,0) * 1deg))}
+.part-head{transform:translateX(calc(var(--headX,0) * 1px)) rotate(calc(var(--head,0) * 1deg))}
+/* Set down, the case undoes the arm's turn about the shoulder and drops to the ground. */
+.part-case{transform:translate(var(--sx),var(--sy)) rotate(calc(var(--armR,0) * var(--down,0) * -1deg)) translate(calc(-1 * var(--sx)),calc(-1 * var(--sy))) translate(calc(var(--down,0) * 12 * var(--u)),calc(var(--down,0) * 43 * var(--u)))}
+[data-anchor]{width:0;height:0}
+.rig-glow{left:-40%;top:14%;width:180%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(201,242,91,.6),rgba(201,242,91,.25) 60%,rgba(201,242,91,0))}
+.rig-shadow{left:4%;width:92%;bottom:-2.5%;height:5%;border-radius:50%;background:radial-gradient(closest-side,rgba(13,13,11,.3),rgba(13,13,11,0));transform:scaleX(var(--shadow,1))}
+.hand{width:0;height:0}
+.held{display:none;overflow:visible}
+.rig[data-held~="phone"] .held-phone,.rig[data-held~="glass"] .held-glass,.rig[data-held~="board"] .held-board,
+.rig[data-held~="thumb"] .held-thumb,.rig[data-held~="point"] .held-point,.rig[data-held~="plane"] .held-plane{display:block;animation:held-in .35s ease-out both}
+.held-phone{width:calc(38 * var(--u));height:calc(56 * var(--u));left:calc(-10 * var(--u));top:calc(-44 * var(--u))}
+.held-glass{width:calc(64 * var(--u));height:calc(100 * var(--u));left:calc(-40 * var(--u));top:calc(-96 * var(--u));transform:rotate(180deg)}
+.held-board{width:calc(84 * var(--u));height:calc(98 * var(--u));left:calc(-8 * var(--u));top:calc(-82 * var(--u))}
+.held-thumb{width:calc(46 * var(--u));height:calc(43 * var(--u));left:calc(-24 * var(--u));top:calc(-30 * var(--u))}
+.held-point{width:calc(40 * var(--u));height:calc(58 * var(--u));left:calc(-16 * var(--u));top:calc(-12 * var(--u));transform:rotate(-55deg);transform-origin:30% 10%}
+.held-plane{width:calc(34 * var(--u));height:calc(34 * var(--u));left:calc(-6 * var(--u));top:calc(-30 * var(--u))}
+.rig[data-held~="plane"] .held-plane{animation:launch 1.6s cubic-bezier(.3,.6,.4,1) .25s both}
+@keyframes held-in{from{opacity:0;transform:translateY(calc(8 * var(--u)))}}
+@keyframes launch{0%{opacity:0;transform:none}12%{opacity:1}100%{opacity:0;transform:translate(calc(180 * var(--u)),calc(-240 * var(--u))) rotate(-12deg)}}
+/* Lite, phones and the helper: no walk cycle, poses ease in. */
+.walker.is-easy .part,.walker.is-easy .rig-body,.rig-static .part{transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.walker.is-idle .rig-upper{animation:breathe 3.2s ease-in-out infinite}
+.walker.is-idle :is(.part-armL,.part-armR)>.limb{animation:settle 3.2s ease-in-out infinite}
+.walker.is-idle .part-armR>.limb{animation-direction:reverse}
+.walker.is-idle .part-head>.limb{animation:tilt 7s ease-in-out 1s infinite}
+@keyframes breathe{50%{transform:scaleY(1.015)}}
+@keyframes settle{50%{transform:rotate(1.5deg)}}
+@keyframes tilt{0%,78%,100%{transform:none}86%{transform:rotate(3deg)}}
+
+/* Stops: one small card each. */
+.stop{
+  position:relative;z-index:2;margin:24px auto;width:min(26rem,calc(100% - 2 * var(--gutter)));
+  background:#fff;border:1.5px solid var(--ink);border-radius:16px;padding:24px 24px 16px;
+  box-shadow:6px 6px 0 var(--acid);
+}
+.walk.is-live .stop{position:absolute;margin:0;top:0;left:0;opacity:0;transform:translateY(16px);transition:opacity .45s ease-out,transform .45s cubic-bezier(.22,1,.36,1)}
+.walk.is-live .stop.is-on{opacity:1;transform:none}
+.stop h2{font:400 2rem/1 var(--serif);letter-spacing:-.02em;margin:0 0 8px}
+.stop p{margin:0 0 16px;font-size:1rem;line-height:1.4;color:var(--text-soft)}
+.stop-badge{
+  position:absolute;top:-16px;left:24px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+  background:var(--acid);border:1.5px solid var(--ink);font:700 16px/1 var(--mono);
+}
+.stop-visual{height:64px;position:relative}
+.stop-visual>*{transition:opacity .35s ease-out,transform .35s cubic-bezier(.22,1,.36,1)}
+.stop:not(.is-on) .stop-visual>*{opacity:0;transform:translateY(8px)}
+.walk:not(.is-live) .stop .stop-visual>*{opacity:1;transform:none}
+.stop-visual>:nth-child(2){transition-delay:.25s}
+.stop-visual>:nth-child(3){transition-delay:.5s}
+
+.v-chat{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.v-chat .bubble{display:flex;gap:4px;width:58%;padding:7px 10px;border:1.5px solid var(--ink);border-radius:12px 12px 12px 3px;background:#fff}
+.v-chat .bubble.me{align-self:flex-end;background:var(--acid);border-radius:12px 12px 3px 12px;width:46%}
+.v-chat .bubble b{flex:1;height:6px;border-radius:3px;background:#c9c3b3}
+.v-chat .bubble.me b{background:#0d0d0b40}
+.v-chat .dots{position:absolute;left:0;bottom:-2px;display:flex;gap:4px}
+.v-chat .dots b{width:6px;height:6px;border-radius:50%;background:var(--ink);animation:dot 1.2s infinite}
+.v-chat .dots b:nth-child(2){animation-delay:.2s}
+.v-chat .dots b:nth-child(3){animation-delay:.4s}
+@keyframes dot{50%{opacity:.2}}
+
+.v-chips{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.vchip{border:1.5px solid var(--ink);border-radius:999px;padding:4px 12px;font:600 16px/1.3 var(--sans)}
+.vchip.Confirmed{background:var(--acid)}
+.vchip.Unclear{background:#ffd8cc}
+.vchip.Missing{background:#e2dccd}
+
+.v-check{display:flex;flex-direction:column;gap:4px}
+.v-check span{display:flex;gap:8px;align-items:center}
+.v-check svg{width:18px;height:18px;border:1.5px solid var(--ink);border-radius:4px;background:#fff;flex:none}
+.v-check path{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .4s ease-out}
+.stop.is-on .v-check span:nth-child(1) path{transition-delay:.4s}
+.stop.is-on .v-check span:nth-child(2) path{transition-delay:.9s}
+.stop.is-on .v-check span:nth-child(3) path{transition-delay:1.4s}
+.stop.is-on .v-check path,.walk:not(.is-live) .v-check path{stroke-dashoffset:0}
+.v-check b{height:6px;border-radius:3px;background:#c9c3b3;width:62%}
+.v-check span:nth-child(2) b{width:48%}
+
+.v-send{display:flex;align-items:center;gap:8px;container-type:inline-size}
+.v-send .lane{flex:1;border-top:2px dashed #0d0d0b55}
+.v-send .client{width:36px;height:36px;flex:none}
+.v-send .q{
+  position:absolute;left:0;top:14px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  background:var(--acid);border:1.5px solid var(--ink);font:700 18px/1 var(--mono);font-style:normal;
+}
+.v-send .lane{margin-left:44px}
+.stop.is-on .v-send .q{animation:fly 3s cubic-bezier(.45,0,.2,1) 1s infinite}
+@keyframes fly{0%{transform:none;opacity:1}70%{transform:translateX(calc(100cqw - 88px)) rotate(12deg);opacity:1}85%,100%{transform:translateX(calc(100cqw - 80px)) scale(.4);opacity:0}}
+
+.walk-door{position:absolute;top:0;left:0;z-index:2;display:none;flex-direction:column;align-items:center;gap:8px;width:120px}
+.walk.is-live .walk-door{display:flex}
+.walk-door svg{width:120px;height:150px}
+.door-link{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;font:600 1rem/1 var(--sans);text-decoration:none;border:1.5px solid var(--ink);border-radius:999px;background:#fff}
+.door-link:hover{background:var(--acid)}
+
+@media (max-width:767px){
+  .walk{--fig-h:110px}
+  .walk-hero{justify-content:flex-start;padding-top:32px;gap:16px}
+  .walk-hero>*{max-width:100%}
+  .walk-hero h1{font-size:clamp(2.4rem,11vw,3.4rem)}
+  .walk-cta{flex-direction:column;align-items:flex-start;gap:4px}
+  .stop{padding:20px 16px 12px}
+  .stop h2{font-size:1.6rem}
+  .prop-sign{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .walk *,.walk *::before,.rig *{animation:none!important;transition:none!important}
+}
+
+/* Real output on the stop cards (filled by src/specimen.js). */
+.stop-visual.is-real{height:auto;min-height:64px;display:flex;flex-direction:column;gap:8px;font-size:.95rem;line-height:1.4}
+.spec-label{font:600 .72rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text-soft)}
+.v-chat.is-real .bubble{display:block;width:auto;padding:10px 12px;border:1.5px solid var(--ink);border-radius:12px 12px 12px 3px;background:#fbfaf5;color:var(--ink)}
+.v-chat.is-real mark{background:#ffd8cc;border-radius:3px;padding:0 2px;color:var(--ink)}
+.spec-line{color:var(--text-soft)}
+.spec-line q,.spec-line b{color:var(--ink)}
+.v-check.is-real{gap:6px}
+.v-check.is-real>span{font-weight:600;color:var(--ink)}
+.v-ask .ask,.v-ask .answer{display:block;padding:8px 12px;border:1.5px solid var(--ink);border-radius:12px;color:var(--ink)}
+.v-ask .ask{background:var(--acid);border-radius:12px 12px 3px 12px;align-self:flex-start;font-weight:600}
+.v-ask .answer{background:#fbfaf5;border-radius:12px 12px 12px 3px;align-self:flex-end}
+.v-ask .matched{font:600 .8rem/1.2 var(--mono);color:#3d5a0c;align-self:flex-end}
+.stop.is-on .v-ask>*{opacity:1}
+
+/* Notes between the stops. */
+.walk-notes{display:grid;gap:12px;width:min(26rem,calc(100% - 2 * var(--gutter)));margin:24px auto}
+/* Live: the layer has no box of its own (so switching to live mode is no layout shift); notes sit on .walk in px. */
+.walk.is-live .walk-notes{display:contents}
+.walk.is-live .walk-notes>*{pointer-events:none}
+.walk.is-live .note{position:absolute;top:0;left:0}
+.note{display:grid;gap:4px;padding:14px 16px;background:#fffdf3;border:1.5px dashed var(--ink);border-radius:4px 14px 14px 14px;font-size:.92rem;line-height:1.4;color:var(--text-soft);transform:rotate(-1deg);z-index:1}
+.note:nth-child(even){transform:rotate(1deg)}
+.note strong{font:600 .78rem/1.2 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
+.note strong::before{content:"✎ ";color:#6f8f2a}
+
+@media (max-width:767px){
+  .note{font-size:.85rem;padding:10px 12px}
+}
+.tally{display:grid;gap:6px;padding:12px 14px;background:var(--ink);color:var(--bone);border-radius:12px;transform:rotate(1.5deg);box-shadow:4px 4px 0 var(--acid)}
+.walk:not(.is-live) .tally{display:none}
+.walk.is-live .tally{position:absolute;top:0;left:0}
+.tally[hidden]{display:none}
+.tally-title{font:600 .7rem/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--acid)}
+.tally-row{display:flex;align-items:baseline;gap:8px;font-size:.9rem}
+.tally-row b{font:400 1.9rem/1 var(--serif);color:#fff;min-width:2.2rem}
+
+/* The band between the walk and the workspace (as on the deployed site). */
+.marquee{position:relative;overflow:hidden;background:var(--ink);padding:.6rem 0;contain:layout paint;user-select:none}
+.marquee-track{display:flex;width:max-content;animation:marquee 38s linear infinite;will-change:transform}
+.marquee-track:nth-child(2){animation-direction:reverse;animation-duration:46s}
+.marquee span{font-family:var(--serif);font-weight:400;color:var(--acid);letter-spacing:-.025em;line-height:.96;white-space:nowrap;font-size:clamp(2.7rem,6.2vw,7rem)}
+.marquee-track:nth-child(2) span{color:transparent;-webkit-text-stroke:1px var(--bone)}
+@keyframes marquee{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.marquee-track{animation:none}}
+.lite .marquee-track{animation:none}
+
+/* ---------- Hero: headline beside the sorting area (filled by src/hero-flow.js) ---------- */
+.walk-hero{
+  --flow-w:clamp(380px,36vw,600px);--man-w:calc(var(--fig-h) * .62 + 24px);
+  display:grid;grid-template-columns:minmax(0,1fr) var(--flow-w) var(--man-w);column-gap:clamp(24px,3vw,48px);
+  align-items:start;align-content:center;
+}
+.walk-hero>.hero-copy,.walk-hero>.hero-flow{max-width:none}
+.hero-copy{display:flex;flex-direction:column;gap:24px}
+.hero-copy>*{margin:0}
+.walk-hero .hero-copy h1{font-size:clamp(2.8rem,4.9vw,5.6rem)}
+.hw{display:inline-block;animation:hw-rise .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 45ms)}
+@keyframes hw-rise{from{transform:translateY(.4em);opacity:.01}}
+
+/* No box: a caption, the message in faint mono, three columns marked by dashed rules. */
+.hero-flow{position:relative;height:min(500px,calc(100svh - var(--header-h) - 120px));min-height:440px;contain:layout paint;pointer-events:none;user-select:none}
+.hero-flow:not(.is-on){visibility:hidden}
+.flow-cap{display:block;font:600 .8rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-soft)}
+/* The one control in the area: hands the message on screen to the workspace. */
+.flow-open{position:absolute;top:-10px;right:0;z-index:2;pointer-events:auto;min-height:32px;padding:4px 2px;border:0;background:none;cursor:pointer;
+  font:600 .95rem/1.2 var(--sans);color:var(--ink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
+.flow-open:hover{text-decoration-thickness:2.5px}
+/* Too narrow for caption and button side by side: the button says it all. */
+.hero-flow{container-type:inline-size}
+@container (max-width:480px){.flow-cap{visibility:hidden}}
+.flow-open:focus-visible{outline:3px solid var(--focus,#0d0d0b);outline-offset:3px;border-radius:4px}
+.flow-src{
+  margin-top:10px;height:calc(3 * 1.5em);overflow:hidden;
+  font:400 15px/1.5 var(--mono);color:#5c574b;white-space:pre-wrap;overflow-wrap:break-word;
+}
+.flow-lanes{position:absolute;left:0;right:0;top:112px;bottom:32px;display:grid;grid-template-rows:repeat(3,1fr)}
+.flow-lane{position:relative;border-top:1.5px dashed rgb(13 13 11/.16);padding-top:10px}
+.flow-head{display:flex;align-items:center;gap:8px;height:22px;font:600 .95rem/1 var(--sans);color:var(--ink)}
+.flow-head b{font-variant-numeric:tabular-nums;color:var(--text-soft)}
+.flow-head i{flex:none;width:18px;height:10px;border-radius:3px}
+.flow-lane.ok i{background:#d8f28c}.flow-lane.un i{background:#ffc3a6}.flow-lane.mi i{border:1.5px dashed var(--ash)}
+.flow-pills{position:absolute;inset:0}
+/* The first question the workspace would rank for this message. */
+.flow-ask{position:absolute;left:0;right:0;bottom:0;margin:0;font:500 15px/1.4 var(--sans);color:#4a463d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flow-ask:empty{display:none}
+.flow-ask b{font-weight:600;color:var(--ink)}
+.fp{
+  position:absolute;left:0;top:0;height:34px;padding:0 12px;
+  border-radius:999px;font:500 15px/31px var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transform:translate(var(--x1),var(--y1));box-shadow:0 8px 18px -14px rgb(13 13 11/.5);
+}
+.fp.ok{background:#d8f28c;border:1.5px solid rgb(13 13 11/.25)}
+.fp.un{background:#ffc3a6;border:1.5px solid rgb(13 13 11/.25)}
+.fp.mi{background:#fbfaf5;border:1.5px dashed var(--ash)}
+/* Each phrase lifts off its words, glides to its column, waits, then fades. */
+.hero-flow.is-run .fp{animation:fp-sort 7.2s var(--d) cubic-bezier(.2,.7,.2,1) both}
+.hero-flow.is-run .flow-src{animation:fp-src calc(7.2s + var(--n) * 320ms) both}
+.hero-flow.is-paused .fp,.hero-flow.is-paused .flow-src{animation-play-state:paused}
+@keyframes fp-sort{
+  0%{transform:translate(var(--x0),var(--y0)) scale(.92);opacity:0}
+  7%{transform:translate(var(--x0),var(--y0)) scale(1);opacity:1}
+  24%{transform:translate(var(--x1),var(--y1));opacity:1}
+  90%{transform:translate(var(--x1),var(--y1));opacity:1}
+  100%{transform:translate(var(--x1),calc(var(--y1) + 10px));opacity:0}
+}
+@keyframes fp-src{0%{opacity:0}5%,94%{opacity:1}100%{opacity:0}}
+.lite .hw{animation:none;display:inline}
+.milepost{
+  display:flex!important;align-items:center;gap:6px;padding-left:12px;border-left:2px dashed var(--ash);
+  font:600 .9rem/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text-soft);height:34px;
+}
+.milepost.is-left{padding:0 12px 0 0;border:0;border-right:2px dashed var(--ash)}
+
+/* Tablet: headline above, the area below it, room for him on the right. */
+@media (max-width:999px){
+  .walk-hero{grid-template-columns:minmax(0,1fr) var(--man-w);row-gap:28px;align-content:start;padding-top:32px}
+  .walk-hero>.hero-copy{grid-column:1 / -1}
+  .walk-hero .hero-copy h1{font-size:clamp(2.6rem,7vw,4rem)}
+  .hero-flow{height:470px}
+}
+/* Phones: headline and him; the area is left out. */
+@media (max-width:767px){
+  .walk-hero{display:flex;flex-direction:column;padding-bottom:72px;gap:16px}
+  .hero-copy{gap:16px;min-height:calc(72svh - var(--header-h) - 20px)}
+  .walk-hero .hero-copy h1{font-size:clamp(2.4rem,11vw,3.4rem)}
+  .hw{animation:none;display:inline}
+  .hero-flow{display:none}
+}
+@media (prefers-reduced-motion:reduce){.hw{animation:none;display:inline}}
+.hero-key{display:grid;gap:10px;margin:8px 0 0;padding:16px 0 0;list-style:none;border-top:1px dashed var(--paper-line);max-width:30rem}
+.hero-key li{display:flex;align-items:center;gap:12px;font-size:1rem;line-height:1.35;color:var(--text-soft)}
+.hero-key b{color:var(--ink);font-weight:600;margin-right:4px}
+.hero-key i{flex:none;width:28px;height:14px;border-radius:3px}
+.k-ok{background:#d8f28c}.k-un{background:#ffc3a6}.k-mi{border:1.5px dashed var(--ash)}
+@media (max-width:999px){.hero-key{display:none}}
+
+/* His speech bubble at the start: placed by motion.js, worded by hero-flow.js. */
+.walker-say{
+  position:absolute;z-index:3;box-sizing:border-box;padding:10px 14px;
+  background:#fffdf6;color:var(--ink);border:1.5px solid var(--ink);border-radius:16px;
+  box-shadow:0 10px 24px -14px rgb(13 13 11/.45);
+  font:500 15px/1.4 var(--sans);text-wrap:pretty;
+  opacity:0;transform:translateY(8px) scale(.94);transform-origin:var(--tail,50%) 100%;
+  transition:opacity .3s ease,transform .45s cubic-bezier(.2,1.4,.4,1);pointer-events:none;
+}
+.walker-say[hidden]{display:none}
+.walker-say::after{
+  content:"";position:absolute;left:var(--tail,50%);bottom:-8px;width:14px;height:14px;margin-left:-7px;
+  background:inherit;border:inherit;border-width:0 1.5px 1.5px 0;border-radius:0 0 3px 0;transform:rotate(45deg);
+}
+.walker-say.is-on{opacity:1;transform:none}
+.walker-say.is-on.is-new .say-text{animation:say-in .4s ease both}
+@keyframes say-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.say-text{display:block}
+@media (prefers-reduced-motion:reduce){.walker-say{transition:none}.walker-say.is-on.is-new .say-text{animation:none}}
+
+/* Ambient scenery around the stops: the sample's own words on drifting tags,
+   turning rings with marks rising out of them, paper planes carrying questions.
+   Transform and opacity only; paused off screen; still under reduced motion. */
+.walk-scene{position:absolute;inset:0;pointer-events:none;z-index:0}
+.walk-scene>*{position:absolute;left:0;top:0}
+.scene-tag{width:var(--w)}
+.scene-float{display:flex;gap:8px;align-items:flex-start;padding:9px 12px;background:#fffdf7;border:1.5px solid #0d0d0b;border-radius:10px;box-shadow:3px 3px 0 rgba(13,13,11,.12);font-size:.82rem;line-height:1.3;color:#2e2b25;transform:rotate(var(--r));animation:scene-bob 7s ease-in-out var(--d) infinite alternate}
+.scene-mark{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font:700 .72rem/1 var(--mono,monospace);background:#c9f25b;color:#0d0d0b}
+.scene-tag:nth-child(odd) .scene-mark{background:#ffd8c7}
+.scene-text{overflow-wrap:anywhere}
+.scene-ring{width:120px;height:120px}
+.scene-ring svg{width:100%;height:100%;overflow:visible;animation:scene-turn 60s linear var(--d) infinite}
+.scene-ring circle{fill:none;stroke:#a49d8a;stroke-width:1.2;stroke-dasharray:3 7}
+.scene-ring circle+circle{stroke:#9cc43a;stroke-width:2.2;stroke-dasharray:18 10}
+.scene-rise span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fffdf7;border:1.5px solid #0d0d0b;font:700 .8rem/1 var(--mono,monospace);color:#0d0d0b;opacity:0;animation:scene-rise 5s ease-out var(--d) infinite}
+.scene-plane{width:220px}
+.scene-plane>*{display:block;animation:scene-fly 9s cubic-bezier(.45,0,.3,1) var(--d) infinite;opacity:0}
+.scene-plane-body svg{width:40px;height:28px;transform:scaleX(var(--flip));overflow:visible}
+.scene-plane-body path{fill:#fffdf7;stroke:#0d0d0b;stroke-width:1.5;stroke-linejoin:round}
+.scene-plane-tag{margin-top:4px;max-width:210px;padding:3px 8px;border-radius:999px;background:#0d0d0b;color:#f4f1e8;font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:max-content}
+.scene-halo{width:var(--s);height:var(--s)}
+.scene-glow{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,rgba(201,242,91,.32) 0,rgba(201,242,91,.12) 40%,rgba(201,242,91,0) 68%);animation:scene-breathe 9s ease-in-out var(--d) infinite alternate}
+.walk-scene :is(.scene-glow,.scene-float,.scene-ring svg,.scene-rise span,.scene-plane>*){animation-play-state:paused}
+.walk-scene.is-play :is(.scene-glow,.scene-float,.scene-ring svg,.scene-rise span,.scene-plane>*){animation-play-state:running}
+@keyframes scene-breathe{from{opacity:.55;transform:scale(.92)}to{opacity:1;transform:scale(1.06)}}
+@keyframes scene-bob{from{transform:translateY(0) rotate(var(--r))}to{transform:translateY(-12px) rotate(calc(var(--r) * -.6))}}
+@keyframes scene-turn{to{transform:rotate(360deg)}}
+@keyframes scene-rise{0%{opacity:0;transform:translateY(10px) scale(.6)}20%{opacity:1}75%{opacity:.9}100%{opacity:0;transform:translateY(-96px) scale(1)}}
+@keyframes scene-fly{0%{opacity:0;transform:translate(0,0)}12%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-70px)}}
+@media (prefers-reduced-motion:reduce){.walk-scene *{animation:none!important}.scene-rise span,.scene-plane>*{opacity:1}}
+/* Count chips on stop 2 wrap as whole chips, never mid-chip. */
+.v-chips .chip-row{display:flex;flex-wrap:wrap;gap:6px}
+.vchip{white-space:nowrap}

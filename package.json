@@ -1,12 +1,15 @@
 {
   "name": "briefready",
   "private": true,
+  "type": "module",
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "test:e2e": "node test/e2e/run.cjs"
+    "test:e2e": "node test/e2e/run.cjs",
+    "demo:video": "node test/e2e/video.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1",
-    "lighthouse": "13.7.0"
+    "lighthouse": "13.7.0",
+    "axe-core": "4.14.1"
   }
 }

@@ -1,0 +1,199 @@
+{
+ "source": "assets/character/source.avif",
+ "scale": 0.6,
+ "size": [
+  142,
+  408
+ ],
+ "layers": {
+  "head": {
+   "file": "layers/head.webp",
+   "fallback": "layers/head.png",
+   "width": 137,
+   "height": 161,
+   "x": 2.4,
+   "y": 2.4,
+   "pivot": [
+    67.2,
+    159.6
+   ],
+   "anchors": {
+    "neck": [
+     67.2,
+     159.6
+    ]
+   }
+  },
+  "torso": {
+   "file": "layers/torso.webp",
+   "fallback": "layers/torso.png",
+   "width": 70,
+   "height": 133,
+   "x": 32.4,
+   "y": 147.6,
+   "pivot": [
+    67.2,
+    277.2
+   ],
+   "anchors": {
+    "neck": [
+     67.2,
+     159.6
+    ],
+    "shoulderL": [
+     33.6,
+     184.8
+    ],
+    "shoulderR": [
+     99.6,
+     184.8
+    ],
+    "hipL": [
+     50.4,
+     267.6
+    ],
+    "hipR": [
+     84.0,
+     267.6
+    ]
+   }
+  },
+  "armL": {
+   "file": "layers/armL.webp",
+   "fallback": "layers/armL.png",
+   "width": 35,
+   "height": 122,
+   "x": 10.2,
+   "y": 174.0,
+   "pivot": [
+    33.6,
+    184.8
+   ],
+   "anchors": {
+    "shoulder": [
+     33.6,
+     184.8
+    ],
+    "hand": [
+     20.4,
+     292.8
+    ]
+   }
+  },
+  "armR": {
+   "file": "layers/armR.webp",
+   "fallback": "layers/armR.png",
+   "width": 35,
+   "height": 125,
+   "x": 90.0,
+   "y": 172.8,
+   "pivot": [
+    99.6,
+    184.8
+   ],
+   "anchors": {
+    "shoulder": [
+     99.6,
+     184.8
+    ],
+    "hand": [
+     114.0,
+     292.8
+    ]
+   }
+  },
+  "case": {
+   "file": "layers/case.webp",
+   "fallback": "layers/case.png",
+   "width": 29,
+   "height": 74,
+   "x": 102.6,
+   "y": 285.6,
+   "pivot": [
+    114.6,
+    300.0
+   ],
+   "anchors": {
+    "handle": [
+     114.6,
+     292.8
+    ]
+   },
+   "parent": "armR"
+  },
+  "legL": {
+   "file": "layers/legL.webp",
+   "fallback": "layers/legL.png",
+   "width": 58,
+   "height": 150,
+   "x": 12.0,
+   "y": 255.6,
+   "pivot": [
+    50.4,
+    267.6
+   ],
+   "anchors": {
+    "hip": [
+     50.4,
+     267.6
+    ],
+    "foot": [
+     33.6,
+     403.2
+    ]
+   }
+  },
+  "legR": {
+   "file": "layers/legR.webp",
+   "fallback": "layers/legR.png",
+   "width": 58,
+   "height": 150,
+   "x": 63.6,
+   "y": 255.6,
+   "pivot": [
+    84.0,
+    267.6
+   ],
+   "anchors": {
+    "hip": [
+     84.0,
+     267.6
+    ],
+    "foot": [
+     100.8,
+     403.2
+    ]
+   }
+  }
+ },
+ "order": [
+  "legL",
+  "legR",
+  "torso",
+  "armL",
+  "armR",
+  "head"
+ ],
+ "ranges": {
+  "armL": [
+   -35,
+   38
+  ],
+  "armR": [
+   -35,
+   35
+  ],
+  "legL": [
+   -12,
+   12
+  ],
+  "legR": [
+   -12,
+   12
+  ],
+  "head": [
+   -6,
+   6
+  ]
+ }
+}

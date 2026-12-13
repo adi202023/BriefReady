@@ -23,11 +23,12 @@ const server = http.createServer(async (req,res)=>{
 });
 
 async function main() {
-  execFileSync(process.execPath,['--test','test/engine.test.mjs','test/finalist.test.mjs'],{cwd:root,stdio:'inherit'});
+  if(!process.env.BR_ONLY)execFileSync(process.execPath,['--test','test/*.test.mjs'],{cwd:root,stdio:'inherit'});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const url = 'http://127.0.0.1:'+server.address().port+'/';
   let failures=0;
   async function fresh(name, check, options={}) {
+    if (process.env.BR_ONLY && !name.includes(process.env.BR_ONLY)) return;
     const browser = await chromium.launch({executablePath:process.env.CHROME_PATH, args:process.env.BR_SINGLE_PROCESS?['--single-process','--disable-gpu']:[]});
     try {
       const ctx = await browser.newContext({viewport:{width:options.width||1440,height:options.width===390?844:900},reducedMotion:options.reduced?'reduce':'no-preference',permissions:['clipboard-read','clipboard-write']});
@@ -45,6 +46,7 @@ async function main() {
       if(options.block){await cdp.send('Network.enable');await cdp.send('Network.setBlockedURLs',{urls:options.block});}
       if(options.slow){await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:400,downloadThroughput:50000,uploadThroughput:50000});}
       if(options.cpu)await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+      if(options.init)await page.addInitScript(options.init);
       await page.goto(url+(options.query||''),{waitUntil:'domcontentloaded',timeout:90000});
       await check(page,cdp,url);
       assert.deepEqual(errors,[]);
@@ -55,6 +57,9 @@ async function main() {
   try{
     if(!process.env.BR_GROUP || process.env.BR_GROUP==='functional')await runFunctional(fresh);
     if(!process.env.BR_GROUP || process.env.BR_GROUP==='finalist')await require('./finalist.cjs').runFinalist(fresh);
+    if(!process.env.BR_GROUP || process.env.BR_GROUP==='walkthrough')await require('./walkthrough.cjs').runWalkthrough(fresh);
+    if(!process.env.BR_GROUP || process.env.BR_GROUP==='demo')await require('./demo.cjs').runDemo(fresh);
+    if(!process.env.BR_GROUP || process.env.BR_GROUP==='hero')await require('./hero.cjs').runHero(fresh);
     if(!process.env.BR_GROUP || process.env.BR_GROUP==='experience')await runExperience(fresh);
     if(!process.env.BR_GROUP || process.env.BR_GROUP==='lighthouse'){
       const cli=path.resolve(path.dirname(require.resolve('lighthouse/package.json')),'cli/index.js');
