@@ -1,5 +1,11 @@
 # BriefReady changelog
 
+## Readiness score and quote risks in step 5
+
+- Step 5 opens with a **brief readiness** score: a percentage and a bar, labelled Not ready to quote, Almost ready or Ready to quote. Confirmed details count in full and unclear ones in part. It updates as client answers are accepted.
+- A new **Risks if you quote now** list gives each open detail its risk and a fix, for example "Rebuild: fixed slots and live calendars are different builds. Fix: Get the booking days, hours or calendar." When every detail is confirmed it shows a single "No open risks" line.
+- Both are worked out in the browser from the existing findings, with no network call.
+
 ## Download the final brief as a PDF
 
 - Step 5 has a new **Download PDF** button next to **Download .md**. It saves `briefready-final-brief.pdf`, a designed A4 document: a masthead with the date, a status badge ("Ready to quote" or how many questions are still open), the four summary counts, the client's request, the scope (confirmed details in green, details still to confirm in amber), the checklist with owner, done-check and status for every item, the client answers with their exact quotes, and the questions still open, numbered. Every page has a footer with the page number.
