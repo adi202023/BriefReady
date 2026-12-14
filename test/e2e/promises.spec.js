@@ -764,6 +764,15 @@ test("6. client reply, undo, re-review, final summary", async ({ page }) => {
     const body = await fs.readFile(await dl.path(), "utf8");
     ok(body.includes("Client answers") && body.includes(await page.locator("#final-draft").inputValue().then((v) => v.trim().split("\n")[0])), "content");
   });
+  await a.check("Download PDF", "downloads the final brief as a designed PDF", async () => {
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.locator("#download-pdf").click()]);
+    eq(dl.suggestedFilename(), "briefready-final-brief.pdf", "name");
+    const body = await fs.readFile(await dl.path(), "latin1");
+    ok(body.startsWith("%PDF-1.4") && body.trimEnd().endsWith("%%EOF"), "not a PDF");
+    ok(body.includes("(Project brief)") && body.includes("(Checklist)") && body.includes("(Page 1 of "), "content");
+    for (const item of await page.locator("#final-checklist .final-item span").allTextContents())
+      ok(body.includes("(" + item.replace(/[()\\]/g, "\\$&") + ")"), "checklist item missing: " + item);
+  });
   await a.check("refresh keeps step 5", "reload returns to the summary", async () => {
     await page.reload();
     await page.waitForTimeout(300);

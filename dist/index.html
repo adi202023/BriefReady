@@ -213,8 +213,10 @@
             <h2 id="summary-title" tabindex="-1">Summary</h2><p>Everything in one place: check it, sign it off, send it.</p>
             <section id="sendoff" class="sendoff" aria-labelledby="sendoff-title">
               <h3 id="sendoff-title" class="sr-only">At a glance</h3>
+              <div id="sum-ready" class="sum-ready" role="status"></div>
               <dl id="sum-stats" class="sum-stats"></dl>
               <div class="sum-next"><h3 id="sum-next-title">Before you quote</h3><ol id="sum-next" aria-labelledby="sum-next-title"></ol></div>
+              <div class="sum-risks"><h3 id="sum-risks-title">Risks if you quote now</h3><ul id="sum-risks" aria-labelledby="sum-risks-title"></ul></div>
             </section>
             <div id="final" class="final"><h3 id="final-summary" class="final-head">Final review</h3>
               <p id="final-status" class="final-status" role="status"></p>
@@ -223,7 +225,7 @@
               <div class="final-part"><h3>Answers</h3><ol id="final-answers"></ol></div>
               <div class="final-part"><h3><label for="final-draft">Brief</label></h3><textarea id="final-draft" rows="9"></textarea></div>
               <div class="final-part"><h3>Checklist</h3><ul id="final-checklist"></ul></div>
-              <div class="actions"><button id="final-review" class="main-action">Review everything</button><button id="copy-final">Copy final brief</button><button id="copy-email">Copy client email</button><button id="download-final">Download .md</button></div>
+              <div class="actions"><button id="final-review" class="main-action">Review everything</button><button id="copy-final">Copy final brief</button><button id="copy-email">Copy client email</button><button id="download-final">Download .md</button><button id="download-pdf">Download PDF</button></div>
             </div>
             <div class="actions"><button data-back>Back</button></div>
           </section>

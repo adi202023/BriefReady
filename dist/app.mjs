@@ -1198,6 +1198,7 @@ function sendoff(qs, rows, items, done, reviewed) {
     stat("Questions answered", s.answers.length, s.answers.length + qs.length, qs.length ? "is-open" : "is-done"),
     stat("Checklist done", done, items.length, items.length && done === items.length ? "is-done" : ""),
   );
+  quoteReadiness(rows);
   const open = rows.length - confirmed,
     step = (ok, yes, no) => node("li", ok ? yes : no, ok ? "is-done" : "");
   $("sum-next").replaceChildren(
@@ -1206,6 +1207,37 @@ function sendoff(qs, rows, items, done, reviewed) {
     step(items.length > 0 && done === items.length, "Every checklist item is ticked off.", items.length ? (items.length - done) + " of " + items.length + " checklist items still to tick off below." : "No checklist items yet: add them in step 3."),
     step(reviewed, "Signed off with Review everything.", "Press Review everything to sign the result off."),
   );
+}
+// What each open detail risks if you quote now, and how to head it off.
+const RISKS = {
+  pages: ["Scope creep: extra pages appear after the price is set.", "Agree the page list before quoting."],
+  "form-destination": ["Rework: the form is built for the wrong inbox or tool.", "Confirm where form messages go."],
+  "copy-owner": ["Delay: the build waits on text nobody owns.", "Name who writes the copy, and by when."],
+  approval: ["Endless revisions: no one can say the job is done.", "Agree who signs off and how."],
+  "booking-availability": ["Rebuild: fixed slots and live calendars are different builds.", "Get the booking days, hours or calendar."],
+  "booking-confirmation": ["Unplanned work: email or SMS confirmations add setup and testing.", "Agree how bookings are confirmed."],
+  payments: ["Budget hit: payments add integration, fees and testing.", "Confirm whether payments are in this release."],
+  checkout: ["Budget hit: checkout adds integration and testing.", "Confirm the checkout scope."],
+  "checkout-payment": ["Rework: switching payment providers late.", "Pick the payment provider before quoting."],
+  "checkout-test": ["Launch risk: no agreed test order before go-live.", "Agree a test purchase as the done-check."],
+  delivery: ["Missed deadline: the date may be a wish, not a deadline.", "Ask if the date is firm."],
+  design: ["Revision loops: style words mean different things to each person.", "Ask for a reference site."],
+};
+function quoteReadiness(rows) {
+  const score = rows.length ? Math.round((rows.reduce((n, f) => n + (f.state === "Confirmed" ? 1 : f.state === "Unclear" ? 0.4 : 0), 0) / rows.length) * 100) : 0,
+    band = score >= 85 ? ["Ready to quote", "is-done"] : score >= 55 ? ["Almost ready", "is-mid"] : ["Not ready to quote", "is-open"],
+    el = $("sum-ready");
+  el.className = "sum-ready " + band[1];
+  const bar = node("span", undefined, "sum-ready-bar"), fill = node("span");
+  fill.style.width = score + "%"; bar.append(fill);
+  el.replaceChildren(node("strong", score + "%"), node("span", "Brief readiness · " + band[0], "sum-ready-label"), bar);
+  const risks = rows.filter((f) => f.state !== "Confirmed").map((f) => {
+    const [risk, fix] = RISKS[f.key] || [plain(f.title) + " is still " + f.state.toLowerCase() + ", so the estimate may change.", "Get the client’s words on it."];
+    const li = node("li", undefined, f.state === "Missing" ? "is-missing" : "is-unclear");
+    li.append(node("strong", risk), node("span", "Fix: " + fix));
+    return li;
+  });
+  $("sum-risks").replaceChildren(...(risks.length ? risks : [node("li", "No open risks: every detail is confirmed.", "is-done")]));
 }
 // A ready-to-send email for the client: the agreed scope, their answers, and
 // either the questions still open or a request to confirm.
@@ -1451,6 +1483,56 @@ $("download-final").onclick = () => {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   notice("Downloaded " + name);
+};
+// The same final brief as a designed PDF, built in the browser (src/pdf.js).
+function pdfData() {
+  const qs = openQs(),
+    rows = s.model?.findings || [],
+    items = s.items.filter((i) => i.text.trim()),
+    done = items.filter((i) => i.done).length,
+    confirmed = rows.filter((f) => f.state === "Confirmed").length,
+    ready = !qs.length && confirmed === rows.length;
+  return {
+    title: "Project brief",
+    date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
+    ready,
+    reviewed: ready && s.shown.reviewed === reviewSig(),
+    status: ready
+      ? "Everything is confirmed: " + rows.length + " details, " + s.answers.length + " answered by the client, " + done + " of " + items.length + " checklist items done."
+      : qs.length + (qs.length === 1 ? " question" : " questions") + " still open. Send " + (qs.length === 1 ? "it" : "them") + " to the client before quoting.",
+    stats: [
+      { label: "Details confirmed", value: confirmed, of: rows.length, tone: confirmed === rows.length ? "done" : "open" },
+      { label: "Client answers", value: s.answers.length, tone: s.answers.length ? "done" : "plain" },
+      { label: "Questions answered", value: s.answers.length, of: s.answers.length + qs.length, tone: qs.length ? "open" : "done" },
+      { label: "Checklist done", value: done, of: items.length, tone: items.length && done === items.length ? "done" : "plain" },
+    ],
+    request: s.input,
+    draft: s.draft,
+    items: items.map((i) => ({
+      text: i.text,
+      done: !!i.done,
+      owner: usable(checkOwner, i.owner) || "",
+      check: usable(checkDone, i.acceptance) || "",
+    })),
+    answers: s.answers.map((a) => ({ question: plain(a.question), answer: a.summary, quote: a.quote })),
+    open: qs.map((q) => q.text),
+  };
+}
+$("download-pdf").onclick = async () => {
+  if (!s.model) return notice("Review a request first.");
+  try {
+    const { briefPdf } = await import("./src/pdf.js");
+    const name = "briefready-final-brief.pdf",
+      url = URL.createObjectURL(new Blob([briefPdf(pdfData())], { type: "application/pdf" })),
+      a = Object.assign(document.createElement("a"), { href: url, download: name });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    notice("Downloaded " + name);
+  } catch {
+    notice("The PDF could not be made. Download .md still works.");
+  }
 };
 watch($("draft"), checkBrief);
 watch($("final-draft"), checkBrief);

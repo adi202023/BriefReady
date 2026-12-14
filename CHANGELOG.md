@@ -1,5 +1,11 @@
 # BriefReady changelog
 
+## Download the final brief as a PDF
+
+- Step 5 has a new **Download PDF** button next to **Download .md**. It saves `briefready-final-brief.pdf`, a designed A4 document: a masthead with the date, a status badge ("Ready to quote" or how many questions are still open), the four summary counts, the client's request, the scope (confirmed details in green, details still to confirm in amber), the checklist with owner, done-check and status for every item, the client answers with their exact quotes, and the questions still open, numbered. Every page has a footer with the page number.
+- The PDF is written in the browser by a new module, `src/pdf.js`, with no library and no network call. It uses the standard Helvetica fonts and their real character widths, so text wraps exactly. A checklist item never splits across pages, long words such as URLs are broken onto the next line, and characters the standard fonts cannot draw fall back to a plain form ("→" becomes "->", "₹" becomes "Rs"). The module loads only when the button is pressed.
+- Tests: `test/pdf.test.mjs` (6 tests) checks that the file is well formed (every object at its xref offset, every stream length exact), that it carries the request, checklist, answers and open questions, the ready state, special characters and brackets, multi-page flow with a footer on each page, and wrapping. The promise checks download the PDF from the real app and confirm every checklist item is in it.
+
 ## README rewrite and a solid header bar
 
 - The README is rewritten to be quick to scan. It now covers the problem, the five steps, the worked case, the three Round 2 promises, a testing table, an architecture diagram, how to run it, and the roadmap. Screenshots are in `docs/readme/`.

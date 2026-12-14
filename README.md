@@ -9,7 +9,7 @@ Every suggestion keeps the client's own words.
 
 **[▶ Try it live](https://briefready-novarise.vercel.app/)** &nbsp;·&nbsp; **[Worked example for judges](https://briefready-novarise.vercel.app/?demo=final#workspace)** &nbsp;·&nbsp; **[Run it locally](#run)**
 
-`79/79 unit tests` &nbsp; `65/65 browser checks` &nbsp; `Lighthouse 100 · 100 · 100` &nbsp; `0 libraries` &nbsp; `0 network calls`
+`85/85 unit tests` &nbsp; `65/65 browser checks` &nbsp; `Lighthouse 100 · 100 · 100` &nbsp; `0 libraries` &nbsp; `0 network calls`
 
 Team **NovaRise** · Aditya S Sheregar · CodeAstra India 2026
 
@@ -58,7 +58,7 @@ Quote now and every one of those becomes unpaid rework later. **BriefReady finds
 | **2** | **Review** | Every detail sorted into ✅ confirmed, 🟠 unclear or ⬜ missing. Tap one and the client's exact words light up. |
 | **3** | **Brief** | An editable brief and checklist. Each item gets an owner and a "how we'll know it's done" check. |
 | **4** | **Questions & reply** | Ranked questions to send. When the client answers, paste the reply and each answer is matched to its question, waiting for your **Accept** or **Skip**. |
-| **5** | **Summary** | Live counts, a **Before you quote** list, then copy the final brief, copy a ready-to-send client email or download it as Markdown. |
+| **5** | **Summary** | A **readiness score**, live counts, a **Before you quote** list, **Risks if you quote now** with a fix for each, then copy the final brief, copy a ready-to-send client email, or download it as a designed PDF or as Markdown. |
 
 <table>
 <tr>
@@ -108,7 +108,7 @@ Prefer to watch? Press **Watch demo** for a narrated 9-chapter tour (about a min
 | **Analysis** | Sorts pages, forms, bookings, checkout, payments, content, branding, dates and sign-off into confirmed, unclear or missing. Flags vague words ("soon", "modern", "maybe"). Respects exclusions ("No payments."). Keeps both sources when dates conflict. Links every finding to exact character offsets. Rejects empty input, stays cautious on sparse input, caps input at 10,000 characters. |
 | **Brief and checklist** | Editable draft brief and deliverables checklist. An owner and a done-check per item, with placeholder and junk text rejected. A status per item: Ready, Fix details or Needs details. |
 | **Questions and replies** | Questions ranked by when they need an answer, plus booking and checkout follow-ups. Reply matching with per-answer Accept or Skip and the client's exact quote. Manual linking for wording the rules miss. Undo for every approval. |
-| **Summary and export** | Step 5 with real counts, a live **Before you quote** list and an editable final review. **Review everything**, an "All done" state and a **Ready to quote** card. Copy the final brief, copy a client email, download `.md`. A manual copy dialog if the browser blocks the clipboard. |
+| **Summary and export** | Step 5 with a readiness score (Not ready · Almost ready · Ready to quote), real counts, a live **Before you quote** list, a **Risks if you quote now** list with a fix for each open detail and an editable final review. **Review everything**, an "All done" state and a **Ready to quote** card. Copy the final brief, copy a client email, download a designed PDF or `.md`. A manual copy dialog if the browser blocks the clipboard. |
 | **Reliability** | A refresh restores your work. Going back never loses edits. A changed request keeps your answers, with undo. Steps 1 and 5 share one request text. Repeated actions create no duplicates. No dead buttons (94 controls audited). |
 | **Experience and access** | A landing page showing the engine's real output. A narrated, seekable 9-chapter demo. Keyboard path, screen-reader labels, AA contrast, reduced-motion and lite modes. Layouts checked at 320, 390, 768, 1024, 1440 and 1700 px. Nothing leaves the browser. |
 
@@ -125,7 +125,7 @@ Prefer to watch? Press **Watch demo** for a narrated 9-chapter tour (about a min
 
 Each proof is an automated test in [`test/acceptance.test.mjs`](test/acceptance.test.mjs) that runs on every `npm test`.
 
-**Also built after Round 2:** manual answer linking, the step 5 summary, **Review everything** with a **Ready to quote** card, copy as client email, Markdown download, the guided demo, validation on every field, one-tap filters, a six-width layout sweep and a control audit. Full history in [CHANGELOG.md](CHANGELOG.md).
+**Also built after Round 2:** manual answer linking, the step 5 summary with a readiness score and quote risks, **Review everything** with a **Ready to quote** card, copy as client email, PDF and Markdown download, the guided demo, validation on every field, one-tap filters, a six-width layout sweep and a control audit. Full history in [CHANGELOG.md](CHANGELOG.md).
 
 **Honestly declared, not done:** the five-person usability comparison promised in Round 2. As a solo team, there wasn't time to recruit and run matched sessions inside the event window. It's first on the roadmap.
 
@@ -136,7 +136,7 @@ Each proof is an automated test in [`test/acceptance.test.mjs`](test/acceptance.
 
 | Suite | Covers | Result |
 |---|---|:-:|
-| **Unit & acceptance** · `npm test` | Rules engine, reply matching, field checks, demo timeline, every Round 2 and Round 3 acceptance case | **79 / 79** |
+| **Unit & acceptance** · `npm test` | Rules engine, reply matching, field checks, demo timeline, every Round 2 and Round 3 acceptance case | **85 / 85** |
 | **Browser** · `npm run test:e2e` | Typing, editing, copy (and a blocked clipboard), undo, refresh, empty, sparse and long input, keyboard, reduced motion, lite mode, axe accessibility, smoothness under 4× CPU slowdown | **65 / 65** |
 | **Lighthouse** | Performance · accessibility · best practices, mobile and desktop | **100 · 100 · 100** |
 | **Control audit** · `audit.spec.js` | 94 controls, 459 reachability checks, six screen widths | **0 failed** |
@@ -156,7 +156,7 @@ flowchart LR
   C --> D[Brief · checklist<br>ranked questions]
   E[Client reply] --> F[Proposed answers]
   F -->|you accept| C
-  D --> G[Final brief · email · .md]
+  D --> G[Final brief · email · PDF · .md]
 ```
 
 | Module | Job |
@@ -188,7 +188,7 @@ Open **http://localhost:8847/#workspace**. Any free port works.
 <summary><b>Run the tests</b> (Node.js 22.19 or newer)</summary>
 
 ```sh
-npm test                      # 79 unit and acceptance tests
+npm test                      # 85 unit and acceptance tests
 npm ci
 npx playwright install chromium
 npm run test:e2e              # browser suite; starts its own local server
@@ -227,7 +227,7 @@ A small figure walks down a dashed trail as you scroll and stops at four cards: 
 
 | When | What | Why |
 |---|---|---|
-| **Next month** | Run the five-person usability comparison against manual drafting. Save projects across sessions. PDF export. | Prove the time saving with real freelancers. |
+| **Next month** | Run the five-person usability comparison against manual drafting. Save projects across sessions. | Prove the time saving with real freelancers. |
 | **3 months** | Optional AI-assisted analysis: off by default, API key kept on a small server, same evidence-and-approval flow. | Catch unusual phrasing without giving up privacy or control. |
 | **6 months** | A client link where the client answers open questions directly. Quote templates built from the checklist. | Close the loop and go from brief to quote faster. |
 | **Later** | Apps, branding and content projects. Languages beyond English. Team workspaces. | Reach more studios and markets. |

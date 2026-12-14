@@ -770,3 +770,20 @@ body.demo-on .toast { bottom: var(--demo-pad, 96px); }
   #filters { gap: 6px; }
   #workspace #filters .chip { font-size: .8125rem; padding: 6px 9px; min-width: 44px; justify-content: center; }
 }
+
+#workspace .sum-ready { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+#workspace .sum-ready strong { font: 400 2.4rem/1 var(--serif); color: var(--ink); grid-row: span 2; }
+#workspace .sum-ready-label { font-weight: 600; color: var(--ink); }
+#workspace .sum-ready-bar { height: 8px; border-radius: 99px; background: #eee; overflow: hidden; }
+#workspace .sum-ready-bar span { display: block; height: 100%; background: #d9783f; transition: width .4s ease; }
+#workspace .sum-ready.is-mid .sum-ready-bar span { background: #d9a53f; }
+#workspace .sum-ready.is-done { background: #eef8d6; border-color: #b9d98a; }
+#workspace .sum-ready.is-done .sum-ready-bar span { background: #6a9f2a; }
+#workspace .sum-risks { grid-column: 1 / -1; }
+#workspace .sum-risks h3 { margin: 0 0 8px; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; font-family: var(--mono); }
+#workspace .sum-risks ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+#workspace .sum-risks li { padding: 8px 12px; border-left: 3px solid #f0c3a4; background: #fff8f2; border-radius: 6px; display: grid; gap: 2px; line-height: 1.35; }
+#workspace .sum-risks li.is-missing { border-left-color: #d9783f; }
+#workspace .sum-risks li.is-done { border-left-color: #6a9f2a; background: #eef8d6; }
+#workspace .sum-risks li span { font-size: .9rem; color: var(--text-soft); }
+@media (prefers-reduced-motion: reduce) { #workspace .sum-ready-bar span { transition: none; } }
